@@ -44,6 +44,36 @@ function App() {
       // ignore storage errors
     }
   }, [locale]);
+
+  useEffect(() => {
+    const nodes = document.querySelectorAll("[data-reveal]");
+    if (!nodes.length) {
+      return undefined;
+    }
+
+    if (
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      nodes.forEach((node) => node.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
   const contactEmail = "merrcuy5096@gmail.com";
   const t = appCopy;
   const activeCase = activeCaseIndex === null ? null : caseFiles[activeCaseIndex];
@@ -117,7 +147,7 @@ function App() {
           onOpenEvidence={openCaseGallery}
         />
 
-        <section className="usage section-shell" id="use">
+        <section className="usage section-shell reveal-section" id="use" data-reveal>
           <SectionHeading
             eyebrow={read(sectionContent.usage.eyebrow, locale)}
             title={read(sectionContent.usage.title, locale)}
@@ -134,7 +164,7 @@ function App() {
           </div>
         </section>
 
-        <section className="modes section-shell" id="modes">
+        <section className="modes section-shell reveal-section" id="modes" data-reveal>
           <SectionHeading
             eyebrow={read(sectionContent.modes.eyebrow, locale)}
             title={read(sectionContent.modes.title, locale)}
@@ -151,7 +181,7 @@ function App() {
           </div>
         </section>
 
-        <section className="cases section-shell" id="cases">
+        <section className="cases section-shell reveal-section" id="cases" data-reveal>
           <SectionHeading
             eyebrow={read(sectionContent.cases.eyebrow, locale)}
             title={read(sectionContent.cases.title, locale)}
@@ -251,7 +281,7 @@ function App() {
           </section>
         )}
 
-        <section className="protocol section-shell" id="protocol">
+        <section className="protocol section-shell reveal-section" id="protocol" data-reveal>
           <SectionHeading
             eyebrow={read(sectionContent.protocol.eyebrow, locale)}
             title={read(sectionContent.protocol.title, locale)}

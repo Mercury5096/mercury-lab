@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { brand, factoryCopy, roomGuides, rooms } from "../data/siteCopy";
+import IntroCarousel3D from "./factory/IntroCarousel3D";
 import RoomInterior from "./factory/RoomMotifs";
 
 const readValue = (value, locale) =>
@@ -25,7 +26,6 @@ export default function ContentFactory({
   positioning,
   eyebrow,
   title,
-  description,
   locale,
   onOpenEvidence,
 }) {
@@ -35,6 +35,21 @@ export default function ContentFactory({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [flipDirection, setFlipDirection] = useState("next");
   const [activeStage, setActiveStage] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState(() => {
+    try {
+      if (
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        window.sessionStorage.getItem("mercuryLabIntroSeen") === "1"
+      ) {
+        return false;
+      }
+      return true;
+    } catch {
+      return true;
+    }
+  });
+
   const sceneStageRef = useRef(null);
   const t = factoryCopy.status;
 
@@ -44,15 +59,30 @@ export default function ContentFactory({
   const activeGuide =
     currentGuides.find((item) => item.stage === activeStage) ?? null;
 
+  function handleIntroComplete() {
+    setShowIntro(false);
+    try {
+      window.sessionStorage.setItem("mercuryLabIntroSeen", "1");
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function startIntroSequence() {
+    setShowIntro(true);
+  }
+
   function selectFloor(nextIndex) {
     const normalized =
       ((nextIndex % floorItems.length) + floorItems.length) % floorItems.length;
     if (normalized === currentIndex) {
+      setDrawerOpen(false);
       return;
     }
     setFlipDirection(normalized > currentIndex ? "next" : "prev");
     setCurrentIndex(normalized);
     setActiveStage(null);
+    setDrawerOpen(false);
   }
 
   function handleStepClick(stage) {
@@ -78,6 +108,11 @@ export default function ContentFactory({
         return;
       }
 
+      if (event.key === "Escape" && drawerOpen) {
+        setDrawerOpen(false);
+        return;
+      }
+
       if (document.querySelector(".evidence-lightbox")) {
         return;
       }
@@ -97,11 +132,19 @@ export default function ContentFactory({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [viewMode]);
+  }, [viewMode, drawerOpen]);
 
   return (
     <section className="factory factory-cutaway" id="factory">
-      <header className="factory-masthead">
+      {showIntro && (
+        <IntroCarousel3D locale={locale} onComplete={handleIntroComplete} />
+      )}
+
+      <header
+        className={`factory-masthead ${
+          !showIntro ? "is-revealed" : "is-pre-reveal"
+        }`}
+      >
         <div className="factory-identity">
           <p className="eyebrow">{heroEyebrow}</p>
           <h1>
@@ -165,49 +208,82 @@ export default function ContentFactory({
             {read(deck.modeBrief)}
           </button>
         </div>
-        <p className="factory-mode-hint">
-          {viewMode === "deck" ? read(deck.floorHint) : read(deck.briefLead)}
-        </p>
+
+        <div className="factory-mode-right">
+          <p className="factory-mode-hint">
+            {viewMode === "deck" ? read(deck.floorHint) : read(deck.briefLead)}
+          </p>
+          <button
+            type="button"
+            className="replay-intro-btn"
+            onClick={startIntroSequence}
+            title={locale === "zh" ? "重播 3D 樓層開場動畫" : "Replay 3D floor intro"}
+          >
+            ↻ {locale === "zh" ? "重播開場" : "Replay Intro"}
+          </button>
+        </div>
       </div>
 
       {viewMode === "deck" ? (
-        <div className="deck-layout">
-          <nav className="deck-elevator" aria-label={t.routeIndexAria}>
-            <div className="deck-elevator__head">
-              <p>{read(t.factoryRoute)}</p>
-              <strong>
-                {read(t.viewingPrefix)} {currentItem.floorId}
-              </strong>
-            </div>
-            <ol>
-              {floorItems.map((item, index) => {
-                const isSelected = index === currentIndex;
-                return (
-                  <li
-                    key={item.roomId}
-                    className={isSelected ? "active" : ""}
+        <div className="deck-layout deck-layout--wide">
+          {drawerOpen && (
+            <div className="deck-drawer-backdrop" onClick={() => setDrawerOpen(false)}>
+              <nav
+                className="deck-elevator deck-elevator--drawer"
+                aria-label={t.routeIndexAria}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="deck-elevator__head deck-elevator__head--drawer">
+                  <div>
+                    <p>{read(t.factoryRoute)}</p>
+                    <strong>
+                      {read(t.viewingPrefix)} {currentItem.floorId}
+                    </strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="deck-drawer-close"
+                    onClick={() => setDrawerOpen(false)}
                   >
-                    <button
-                      type="button"
-                      aria-current={isSelected ? "step" : undefined}
-                      onClick={() => selectFloor(index)}
-                    >
-                      <span className="deck-elevator__meta">
-                        <em>LV-{item.floorId}</em>
-                        <time>{item.room.period}</time>
-                      </span>
-                      <strong>{read(item.room.title)}</strong>
-                      <small>{read(roomFunctions[item.roomId])}</small>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
+                    ✕
+                  </button>
+                </div>
+                <ol>
+                  {floorItems.map((item, index) => {
+                    const isSelected = index === currentIndex;
+                    return (
+                      <li key={item.roomId} className={isSelected ? "active" : ""}>
+                        <button
+                          type="button"
+                          aria-current={isSelected ? "step" : undefined}
+                          onClick={() => selectFloor(index)}
+                        >
+                          <span className="deck-elevator__meta">
+                            <em>LV-{item.floorId}</em>
+                            <time>{item.room.period}</time>
+                          </span>
+                          <strong>{read(item.room.title)}</strong>
+                          <small>{read(roomFunctions[item.roomId])}</small>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
+            </div>
+          )}
 
           <div className="deck-stage-column">
             <div className="deck-toolbar">
               <div className="deck-toolbar__status">
+                <button
+                  type="button"
+                  className="deck-drawer-toggle"
+                  onClick={() => setDrawerOpen((prev) => !prev)}
+                  aria-expanded={drawerOpen}
+                >
+                  ☰ {locale === "zh" ? "全部樓層" : "All Floors"}
+                </button>
                 <span className="deck-pill">LV-{currentItem.floorId}</span>
                 <span className="deck-counter">
                   {String(currentIndex + 1).padStart(2, "0")} /{" "}
@@ -215,6 +291,21 @@ export default function ContentFactory({
                 </span>
                 <span className="deck-period">{currentRoom.period}</span>
               </div>
+
+              <div className="deck-quick-dots" aria-label={t.routeIndexAria}>
+                {floorItems.map((item, idx) => (
+                  <button
+                    key={item.roomId}
+                    type="button"
+                    className={`deck-dot-btn ${idx === currentIndex ? "is-active" : ""}`}
+                    onClick={() => selectFloor(idx)}
+                    title={`LV-${item.floorId} · ${read(item.room.title)}`}
+                  >
+                    {item.floorId}
+                  </button>
+                ))}
+              </div>
+
               <div className="deck-toolbar__controls">
                 <button
                   type="button"
