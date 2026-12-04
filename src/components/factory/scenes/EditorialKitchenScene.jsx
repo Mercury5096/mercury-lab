@@ -1,127 +1,178 @@
 import { assetPath } from "../../../assetPath";
 import { sceneCopy } from "../../../data/siteCopy";
-import { useEffect, useRef, useState } from "react";
+import { useFlowSequence } from "./useFlowSequence";
 
-function EditorialTarget({ children, className, effectKey, label, onTrigger }) {
-  return (
-    <span
-      className={`editorial-target ${className} ${effectKey ? "is-triggered" : ""}`}
-      key={effectKey}
-      onClick={onTrigger}
-    >
-      {children}
-      <small className="editorial-target__label">{label}</small>
-    </span>
-  );
-}
+const STATIONS = [
+  { id: "draft", num: "01", x: 15, y: 42, labelY: 57 },
+  { id: "layout", num: "02", x: 47, y: 60, labelY: 75 },
+  { id: "edit", num: "03", x: 65, y: 58, labelY: 73 },
+  { id: "release", num: "04", x: 84, y: 56, labelY: 72 },
+];
 
-export default function EditorialKitchenScene({ locale }) {
-  const [effects, setEffects] = useState({});
-  const [activeStage, setActiveStage] = useState(null);
-  const effectSequence = useRef({});
-  const activeStageTimer = useRef(null);
+export default function EditorialKitchenScene({ locale, onStageSelect }) {
   const labels = Object.fromEntries(
     Object.entries(sceneCopy.editorial).map(([key, value]) => [key, value[locale] ?? value.en]),
   );
+  const {
+    activeStage,
+    completedStages,
+    fxPulse,
+    handleSceneClick,
+    handleStepTargetClick,
+    isPlaying,
+    orbPos,
+    stageIds,
+    svgPath,
+  } = useFlowSequence(STATIONS, onStageSelect, 1280);
 
-  useEffect(() => () => {
-    window.clearTimeout(activeStageTimer.current);
-  }, []);
-
-  function triggerEffect(event, stage) {
-    event.preventDefault();
-    event.stopPropagation();
-    const effectKey = (effectSequence.current[stage] ?? 0) + 1;
-    effectSequence.current[stage] = effectKey;
-    window.clearTimeout(activeStageTimer.current);
-    setActiveStage(stage);
-    setEffects((current) => ({
-      ...current,
-      [stage]: effectKey,
-    }));
-
-    activeStageTimer.current = window.setTimeout(() => {
-      setActiveStage(null);
-    }, 2800);
-
-    window.setTimeout(() => {
-      setEffects((current) => {
-        if (current[stage] !== effectKey) {
-          return current;
-        }
-
-        const next = { ...current };
-        delete next[stage];
-        return next;
-      });
-    }, stage === "layout" ? 2300 : 1800);
-  }
+  const activeIdx = stageIds.indexOf(activeStage);
+  const hintText = isPlaying
+    ? activeIdx >= 0
+      ? `${activeIdx + 1} / ${STATIONS.length} · ${labels[activeStage]}`
+      : locale === "zh"
+        ? "✓ 流程完成"
+        : "✓ Flow Complete"
+    : locale === "zh"
+      ? "▶ 點擊畫面播放 01→04 流程"
+      : "▶ Click scene to play 01→04 flow";
 
   return (
-    <span className={`editorial-kitchen-scene ${activeStage ? `is-${activeStage}-active is-editorial-active` : ""}`}>
-      <span className="editorial-kitchen-scene__picture">
-        <img
-          src={assetPath("/assets/factory/editorial/background-desktop-v1.webp")}
-          alt=""
-          className="editorial-kitchen-scene__backdrop"
+    <span
+      className={`ai-v2-scene ${isPlaying ? "is-playing" : ""}`}
+      onClick={handleSceneClick}
+    >
+      <img
+        src={assetPath("/assets/factory/editorial/background-desktop-v1.webp")}
+        alt=""
+        className="ai-v2-backdrop"
+        decoding="async"
+      />
+      <span className="ai-v2-wash" aria-hidden="true" />
+
+      <span className="ai-v2-fx-layer" aria-hidden="true">
+        {/* 01 Draft: 2 manuscript draft sheets being written sequentially */}
+        <span
+          className={`ed-fx ed-fx--draft ${activeStage === "draft" ? "is-active" : ""}`}
+          key={`d-${fxPulse.draft || 0}`}
+        >
+          <span className="ed-draft-pair">
+            <span className="ed-draft-pad ed-draft-pad--1">
+              <i className="ed-pen">✒</i>
+              <i className="ed-ink ed-ink--1" />
+              <i className="ed-ink ed-ink--2" />
+              <i className="ed-ink ed-ink--3" />
+            </span>
+            <span className="ed-draft-pad ed-draft-pad--2">
+              <i className="ed-ink ed-ink--4" />
+              <i className="ed-ink ed-ink--5" />
+              <i className="ed-ink ed-ink--6" />
+            </span>
+          </span>
+        </span>
+
+        {/* 02 Layout: Elements flying sequentially into the magazine spread grid */}
+        <span
+          className={`ed-fx ed-fx--layout ${activeStage === "layout" ? "is-active" : ""}`}
+          key={`l-${fxPulse.layout || 0}`}
+        >
+          <span className="ed-spread">
+            <span className="ed-spread__left">
+              <i className="ed-slot ed-slot--1 ed-photo-slot" />
+              <i className="ed-slot ed-slot--2 ed-col-line" />
+              <i className="ed-slot ed-slot--3 ed-col-line" />
+            </span>
+            <span className="ed-spread__right">
+              <i className="ed-slot ed-slot--4 ed-col-line" />
+              <i className="ed-slot ed-slot--5 ed-photo-slot ed-photo-slot--sm" />
+              <i className="ed-slot ed-slot--6 ed-col-line" />
+            </span>
+          </span>
+        </span>
+
+        {/* 03 Edit: Copyediting words with green/gold checks for correct and X for typo */}
+        <span
+          className={`ed-fx ed-fx--edit ${activeStage === "edit" ? "is-active" : ""}`}
+          key={`e-${fxPulse.edit || 0}`}
+        >
+          <span className="ed-word-checks">
+            <span className="ed-word ed-word--1 is-ok">
+              <span>TASTE</span>
+              <em>✓</em>
+            </span>
+            <span className="ed-word ed-word--2 is-err">
+              <span>RECPPE</span>
+              <em>✕</em>
+            </span>
+            <span className="ed-word ed-word--3 is-ok">
+              <span>ISSUE</span>
+              <em>✓</em>
+            </span>
+          </span>
+        </span>
+
+        {/* 04 Release: 3 varied-size dated magazine issues popping up */}
+        <span
+          className={`ed-fx ed-fx--release ${activeStage === "release" ? "is-active" : ""}`}
+          key={`r-${fxPulse.release || 0}`}
+        >
+          <span className="ed-issues-trio">
+            <span className="ed-issue-card ed-issue-card--sm">
+              <i />
+              <b>03.05</b>
+            </span>
+            <span className="ed-issue-card ed-issue-card--lg">
+              <i />
+              <b>03.11</b>
+            </span>
+            <span className="ed-issue-card ed-issue-card--md">
+              <i />
+              <b>04.04</b>
+            </span>
+          </span>
+        </span>
+      </span>
+
+      <span className="ai-v2-track-layer" aria-hidden="true">
+        <svg className="ai-v2-track-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none">
+          <path className="ai-v2-dashed-path" d={svgPath} />
+        </svg>
+
+        {STATIONS.map((station) => (
+          <i
+            key={station.id}
+            className={`ai-v2-node ${activeStage === station.id ? "is-current" : ""} ${
+              completedStages.includes(station.id) ? "is-done" : ""
+            }`}
+            style={{ left: `${station.x}%`, top: `${station.y}%` }}
+          />
+        ))}
+
+        <i
+          className={`ai-v2-orb ${orbPos.visible ? "is-visible" : ""}`}
+          style={{
+            left: `${orbPos.x}%`,
+            top: `${orbPos.y}%`,
+            transitionDuration: `${orbPos.speed}ms, ${orbPos.speed}ms, 200ms`,
+          }}
         />
       </span>
-      <span className="editorial-kitchen-scene__wash" />
-      <span className="editorial-page-cycle" aria-hidden="true">
-        <i className="editorial-page-cycle__rail editorial-page-cycle__rail--draft" />
-        <i className="editorial-page-cycle__rail editorial-page-cycle__rail--layout" />
-        <i className="editorial-page-cycle__rail editorial-page-cycle__rail--release" />
-        <i className="editorial-page-cycle__sheet editorial-page-cycle__sheet--draft" />
-        <i className="editorial-page-cycle__sheet editorial-page-cycle__sheet--layout" />
-        <i className="editorial-page-cycle__mark" />
-        <i className="editorial-page-cycle__release" />
-      </span>
 
-      <EditorialTarget
-        className="editorial-target--draft"
-        effectKey={effects.draft}
-        label={labels.draft}
-        onTrigger={(event) => triggerEffect(event, "draft")}
-      >
-        <i className="editorial-note editorial-note--one" />
-        <i className="editorial-note editorial-note--two" />
-        <i className="editorial-note editorial-note--three" />
-      </EditorialTarget>
+      {STATIONS.map((station) => (
+        <span
+          key={station.id}
+          data-stage={station.id}
+          className={`ai-v2-label ${activeStage === station.id ? "is-current" : ""} ${
+            completedStages.includes(station.id) ? "is-done" : ""
+          }`}
+          style={{ left: `${station.x}%`, top: `${station.labelY}%` }}
+          onClick={(event) => handleStepTargetClick(event, station.id)}
+        >
+          <em>{station.num}</em> {labels[station.id]}
+        </span>
+      ))}
 
-      <EditorialTarget
-        className="editorial-target--layout"
-        effectKey={effects.layout}
-        label={labels.layout}
-        onTrigger={(event) => triggerEffect(event, "layout")}
-      >
-        <i className="editorial-spread" />
-        <i className="editorial-grid editorial-grid--one" />
-        <i className="editorial-grid editorial-grid--two" />
-        <i className="editorial-grid editorial-grid--three" />
-      </EditorialTarget>
-
-      <EditorialTarget
-        className="editorial-target--edit"
-        effectKey={effects.edit}
-        label={labels.edit}
-        onTrigger={(event) => triggerEffect(event, "edit")}
-      >
-        <i className="editorial-pencil" />
-        <i className="editorial-mark editorial-mark--one" />
-        <i className="editorial-mark editorial-mark--two" />
-      </EditorialTarget>
-
-      <EditorialTarget
-        className="editorial-target--release"
-        effectKey={effects.release}
-        label={labels.release}
-        onTrigger={(event) => triggerEffect(event, "release")}
-      >
-        <i className="editorial-stack" />
-        <i className="editorial-route" />
-      </EditorialTarget>
-
-      <span className="editorial-kitchen-scene__key">
+      <span className={`ai-play-pill ${isPlaying ? "is-playing" : ""}`}>{hintText}</span>
+      <span className="ai-workflow-scene__key">
         <small>{labels.keySmall}</small>
         <strong>{labels.keyStrong}</strong>
       </span>

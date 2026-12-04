@@ -2,7 +2,10 @@
 
 **A Content Production Experiment from Print to AI**
 
-An English-first one-page prototype presenting a content-production practice across print, editorial workflow, multimedia design, and AI-assisted interactive storytelling.
+- **Live Demo:** https://mercury5096.github.io/mercury-lab/
+- **AI-Readable Profile:** https://mercury5096.github.io/mercury-lab/ai-profile.txt
+
+A bilingual (`EN` / `中文`) interactive portfolio presenting Mercury Ooi's cross-media content production practice across print publishing, editorial workflow, 50+ cookbook-related publishing projects, multimedia design, and AI-assisted interactive storytelling. Features both an **Interactive Floor Deck** (single-floor flip cards with synced workflow step guides) and an **HR 30s Quick Brief** view.
 
 ## Tech Stack
 

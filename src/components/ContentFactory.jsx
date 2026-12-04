@@ -1,104 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { brand, factoryCopy, rooms } from "../data/siteCopy";
-import BlueprintFrame from "./factory/BlueprintFrame";
-import RoomShell from "./factory/RoomShell";
+import { brand, factoryCopy, roomGuides, rooms } from "../data/siteCopy";
+import RoomInterior from "./factory/RoomMotifs";
 
 const readValue = (value, locale) =>
   typeof value === "string" ? value : value[locale] ?? value.en;
 
-const { floors, roomFunctions } = factoryCopy;
+const { floors, roomFunctions, deck } = factoryCopy;
 
-const floorByRoom = Object.fromEntries(
-  floors.flatMap((floor) => floor.rooms.map((roomId) => [roomId, floor.id])),
-);
-
-function ModuleDossier({ locale, room, onClose }) {
-  const proof = room.proof;
-  const read = (value) => readValue(value, locale);
-  const t = factoryCopy.dossier;
-
-  return (
-    <article
-      className="manual-panel dossier"
-      id={`panel-${room.id}`}
-      role="region"
-      aria-labelledby={`room-${room.id}`}
-      tabIndex={0}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          onClose();
-        }
-      }}
-    >
-      <button className="dossier-close" type="button" onClick={onClose}>
-        {read(t.close)}
-      </button>
-      <div className="dossier-index">
-        <span>{room.period}</span>
-        <span>{read(room.diagram.zone)}</span>
-      </div>
-      <div className="manual-panel__top">
-        <div>
-          <p className="eyebrow">{read(room.discipline)}</p>
-          <h3>{read(room.title)}</h3>
-        </div>
-      </div>
-      <p className="manual-summary dossier-achievement">{read(room.summary)}</p>
-      <dl className="manual-spec dossier-spec">
-        <div>
-          <dt>{read(t.activePeriod)}</dt>
-          <dd>{room.period}</dd>
-        </div>
-        <div>
-          <dt>{read(t.productionScope)}</dt>
-          <dd>{read(room.discipline)}</dd>
-        </div>
-      </dl>
-      {proof && (
-        <section
-          className={`dossier-proof dossier-proof--${proof.layout ?? "wide"}`}
-          aria-label={`${read(room.title)} evidence`}
-        >
-          <div className="dossier-proof__head">
-            <span>{read(t.evidenceSummary)}</span>
-            <strong>{read(proof.label)}</strong>
-          </div>
-          <p>{read(proof.outcome)}</p>
-          <ul>
-            {proof.roles.map((role) => (
-              <li key={read(role)}>{read(role)}</li>
-            ))}
-          </ul>
-          {proof.assets?.length > 0 && (
-            <div className="dossier-proof__gallery">
-              {proof.assets.map((asset) => (
-                <img key={asset.src} src={asset.src} alt={asset.alt} />
-              ))}
-            </div>
-          )}
-          {proof.videos?.length > 0 && (
-            <div className="dossier-proof__videos">
-              {proof.videos.map((video) => (
-                <a
-                  className="dossier-proof__video"
-                  href={video.url}
-                  key={video.url}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <span>{read(video.type)}</span>
-                  <strong>{read(video.title)}</strong>
-                  <small>{read(video.role)}</small>
-                </a>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-    </article>
-  );
-}
+const floorItems = floors.map((floor) => {
+  const roomId = floor.rooms[0];
+  const roomIndex = rooms.findIndex((item) => item.id === roomId);
+  return {
+    floorId: floor.id,
+    floorLabel: floor.label,
+    roomId,
+    roomIndex,
+    room: rooms[roomIndex],
+  };
+});
 
 export default function ContentFactory({
   heroEyebrow,
@@ -108,82 +27,77 @@ export default function ContentFactory({
   title,
   description,
   locale,
+  onOpenEvidence,
 }) {
   const read = (value) => readValue(value, locale);
   const [brandFirst, brandSecond] = brand.name.split(" ");
-  const [activeRoom, setActiveRoom] = useState(null);
-  const [activeFloor, setActiveFloor] = useState(floors[0].id);
+  const [viewMode, setViewMode] = useState("deck");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [flipDirection, setFlipDirection] = useState("next");
+  const [activeStage, setActiveStage] = useState(null);
+  const sceneStageRef = useRef(null);
   const t = factoryCopy.status;
-  const roomRefs = useRef([]);
-  const floorRefs = useRef({});
-  const floorVisibility = useRef({});
-  const selectedRoom = rooms.find((room) => room.id === activeRoom) ?? null;
+
+  const currentItem = floorItems[currentIndex];
+  const currentRoom = currentItem.room;
+  const currentGuides = roomGuides[currentRoom.id] ?? [];
+  const activeGuide =
+    currentGuides.find((item) => item.stage === activeStage) ?? null;
+
+  function selectFloor(nextIndex) {
+    const normalized =
+      ((nextIndex % floorItems.length) + floorItems.length) % floorItems.length;
+    if (normalized === currentIndex) {
+      return;
+    }
+    setFlipDirection(normalized > currentIndex ? "next" : "prev");
+    setCurrentIndex(normalized);
+    setActiveStage(null);
+  }
+
+  function handleStepClick(stage) {
+    setActiveStage(stage);
+    const target = sceneStageRef.current?.querySelector(
+      `[data-stage="${stage}"]`,
+    );
+    if (target) {
+      target.click();
+    }
+  }
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          floorVisibility.current[entry.target.dataset.floor] = entry.isIntersecting
-            ? entry.intersectionRatio
-            : 0;
-        });
-        const visibleFloor = Object.entries(floorVisibility.current).sort(
-          (left, right) => right[1] - left[1],
-        )[0];
-        if (visibleFloor?.[1] > 0) {
-          setActiveFloor(visibleFloor[0]);
-        }
-      },
-      {
-        rootMargin: "-18% 0px -18% 0px",
-        threshold: [0.08, 0.25, 0.5, 0.72],
-      },
-    );
+    if (viewMode !== "deck") {
+      return undefined;
+    }
 
-    floors.forEach((floor) => {
-      const element = floorRefs.current[floor.id];
-      if (element) {
-        observer.observe(element);
+    function handleKeyDown(event) {
+      if (
+        event.target instanceof HTMLElement &&
+        ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)
+      ) {
+        return;
       }
-    });
 
-    return () => observer.disconnect();
-  }, []);
+      if (document.querySelector(".evidence-lightbox")) {
+        return;
+      }
 
-  function closeDossier() {
-    const selectedIndex = rooms.findIndex((room) => room.id === activeRoom);
-    setActiveRoom(null);
-    roomRefs.current[selectedIndex]?.focus();
-  }
-
-  function activateFromIndex(roomId) {
-    const index = rooms.findIndex((room) => room.id === roomId);
-    setActiveRoom(roomId);
-    floorRefs.current[floorByRoom[roomId]]?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-    roomRefs.current[index]?.focus({ preventScroll: true });
-  }
-
-  function moveFocus(event, index) {
-    let target = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      target = (index + 1) % rooms.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      target = (index - 1 + rooms.length) % rooms.length;
-    } else if (event.key === "Home") {
-      target = 0;
-    } else if (event.key === "End") {
-      target = rooms.length - 1;
+      if (event.key === "ArrowRight") {
+        setFlipDirection("next");
+        setCurrentIndex((prev) => (prev + 1) % floorItems.length);
+        setActiveStage(null);
+      } else if (event.key === "ArrowLeft") {
+        setFlipDirection("prev");
+        setCurrentIndex(
+          (prev) => (prev - 1 + floorItems.length) % floorItems.length,
+        );
+        setActiveStage(null);
+      }
     }
 
-    if (target !== null) {
-      event.preventDefault();
-      setActiveRoom(rooms[target].id);
-      roomRefs.current[target]?.focus();
-    }
-  }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [viewMode]);
 
   return (
     <section className="factory factory-cutaway" id="factory">
@@ -194,136 +108,356 @@ export default function ContentFactory({
             {brandFirst}
             <span>{brandSecond}</span>
           </h1>
+          <p className="factory-role-badge">{read(deck.roleBadge)}</p>
         </div>
+
         <div className="factory-intro">
           <p className="eyebrow">{eyebrow}</p>
           <h2>{title}</h2>
           <p className="subtitle">{subtitle}</p>
           <p className="positioning">{positioning}</p>
-          <p className="section-copy">{description}</p>
+          <div className="factory-hero-actions">
+            <a className="hero-cta hero-cta--primary" href="#cases">
+              {read(deck.ctaCases)}
+            </a>
+            <a className="hero-cta hero-cta--secondary" href="#protocol">
+              {read(deck.ctaContact)}
+            </a>
+          </div>
         </div>
+
         <aside className="factory-status" aria-label={t.drawingStatusAria}>
           <p>{read(t.status)}</p>
-          <strong>{read(t.operational)}</strong>
-          <span>{read(t.drawing)}</span>
-          <span>{read(t.language)}</span>
-          <div className="barcode" aria-hidden="true" />
+          <div className="factory-highlights">
+            {deck.highlights.map((item) => (
+              <div className="factory-highlight" key={item.value}>
+                <strong>{item.value}</strong>
+                <span>{read(item.label)}</span>
+              </div>
+            ))}
+          </div>
           <small>{read(t.controlled)}</small>
         </aside>
       </header>
 
-      <div className="cutaway-layout">
-        <nav className="route-index" aria-label={t.routeIndexAria}>
-          <div className="route-index__head">
-            <p>{read(t.factoryRoute)}</p>
-            <span>{read(t.explore)}</span>
-            <strong>
-              {read(t.viewingPrefix)} {activeFloor}
-            </strong>
-          </div>
-          <ol>
-            {rooms.map((room) => (
-              <li
-                key={room.id}
-                className={`${room.id === activeRoom ? "active" : ""} ${
-                  floorByRoom[room.id] === activeFloor ? "is-current-level" : ""
-                }`}
-              >
-                <button type="button" onClick={() => activateFromIndex(room.id)}>
-                  <span>LV-{floorByRoom[room.id]}</span>
-                  <strong>{read(roomFunctions[room.id])}</strong>
-                  <small>MCL-{room.code} / {read(room.title)}</small>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="route-index__legend">
-            <p>{read(t.legend)}</p>
-            <span>{read(t.peopleFlow)}</span>
-            <span>{read(t.evidenceGate)}</span>
-            <span>{read(t.publicRelease)}</span>
-          </div>
-        </nav>
+      <div className="factory-mode-bar">
+        <div
+          className="factory-mode-switch"
+          role="tablist"
+          aria-label={read(deck.modeAria)}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === "deck"}
+            className={viewMode === "deck" ? "is-active" : ""}
+            onClick={() => setViewMode("deck")}
+          >
+            {read(deck.modeDeck)}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === "brief"}
+            className={viewMode === "brief" ? "is-active" : ""}
+            onClick={() => setViewMode("brief")}
+          >
+            {read(deck.modeBrief)}
+          </button>
+        </div>
+        <p className="factory-mode-hint">
+          {viewMode === "deck" ? read(deck.floorHint) : read(deck.briefLead)}
+        </p>
+      </div>
 
-        <div className="building-column">
-          <div className="factory-building">
-            <BlueprintFrame activeRoute={selectedRoom?.diagram.route} />
-            <div className="factory-roof" aria-hidden="true">
-              <span />
-              <span />
-              <span />
+      {viewMode === "deck" ? (
+        <div className="deck-layout">
+          <nav className="deck-elevator" aria-label={t.routeIndexAria}>
+            <div className="deck-elevator__head">
+              <p>{read(t.factoryRoute)}</p>
+              <strong>
+                {read(t.viewingPrefix)} {currentItem.floorId}
+              </strong>
             </div>
-            <div className="factory-shaft" aria-hidden="true">
-              <span>{read(t.verticalRoute)}</span>
-              <i className="shaft-ladder" />
-              <i className="shaft-pipe" />
-              <i className="shaft-data" />
-            </div>
-            <div className="factory-levels" aria-label={t.productionRoomsAria}>
-              {floors.map((floor) => (
-                <section
-                  className={`factory-level factory-level--${floor.id} ${
-                    floor.id === activeFloor ? "is-current" : ""
-                  }`}
-                  data-floor={floor.id}
-                  key={floor.id}
-                  ref={(element) => {
-                    floorRefs.current[floor.id] = element;
-                  }}
+            <ol>
+              {floorItems.map((item, index) => {
+                const isSelected = index === currentIndex;
+                return (
+                  <li
+                    key={item.roomId}
+                    className={isSelected ? "active" : ""}
+                  >
+                    <button
+                      type="button"
+                      aria-current={isSelected ? "step" : undefined}
+                      onClick={() => selectFloor(index)}
+                    >
+                      <span className="deck-elevator__meta">
+                        <em>LV-{item.floorId}</em>
+                        <time>{item.room.period}</time>
+                      </span>
+                      <strong>{read(item.room.title)}</strong>
+                      <small>{read(roomFunctions[item.roomId])}</small>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          <div className="deck-stage-column">
+            <div className="deck-toolbar">
+              <div className="deck-toolbar__status">
+                <span className="deck-pill">LV-{currentItem.floorId}</span>
+                <span className="deck-counter">
+                  {String(currentIndex + 1).padStart(2, "0")} /{" "}
+                  {String(floorItems.length).padStart(2, "0")}
+                </span>
+                <span className="deck-period">{currentRoom.period}</span>
+              </div>
+              <div className="deck-toolbar__controls">
+                <button
+                  type="button"
+                  className="deck-nav-btn"
+                  onClick={() => selectFloor(currentIndex - 1)}
                 >
-                  <header className="level-label" aria-hidden="true">
-                    <span>{read(t.level)} / {floor.id}</span>
-                    <strong>{read(floor.label)}</strong>
-                  </header>
-                  <div className={`level-rooms level-rooms--${floor.rooms.length}`}>
-                    {floor.rooms.map((roomId) => {
-                      const room = rooms.find((item) => item.id === roomId);
-                      const index = rooms.indexOf(room);
-                      const isActive = room.id === activeRoom;
+                  ← {read(deck.prevFloor)}
+                </button>
+                <button
+                  type="button"
+                  className="deck-nav-btn"
+                  onClick={() => selectFloor(currentIndex + 1)}
+                >
+                  {read(deck.nextFloor)} →
+                </button>
+              </div>
+            </div>
+
+            <div className="deck-stack">
+              <article
+                key={currentRoom.id}
+                className={`deck-card deck-card--flip-${flipDirection}`}
+              >
+                <header className="deck-card__head">
+                  <div>
+                    <span className="deck-card__meta">
+                      LV-{currentItem.floorId} · {currentRoom.period}
+                    </span>
+                    <h3>{read(currentRoom.title)}</h3>
+                  </div>
+                  <small>{read(currentRoom.discipline)}</small>
+                </header>
+
+                <div className="deck-card__scene" ref={sceneStageRef}>
+                  <RoomInterior
+                    locale={locale}
+                    roomId={currentRoom.id}
+                    onStageSelect={setActiveStage}
+                  />
+                </div>
+
+                <div className="deck-steps">
+                  <div className="deck-steps__head">
+                    <span>{read(deck.stepGuideTitle)}</span>
+                  </div>
+                  <div className="deck-steps__buttons">
+                    {currentGuides.map((guide, stepIndex) => {
+                      const isStepActive = activeStage === guide.stage;
                       return (
-                        <div className="room-bay" key={room.id}>
-                          <RoomShell
-                            active={isActive}
-                            focusable={!activeRoom && index === 0}
-                            floorId={floor.id}
-                            functionLabel={read(roomFunctions[room.id])}
-                            index={index}
-                            locale={locale}
-                            room={room}
-                            roomRefs={roomRefs}
-                            onActivate={setActiveRoom}
-                            onNavigate={moveFocus}
-                          />
-                          {isActive &&
-                            createPortal(
-                              <ModuleDossier locale={locale} room={room} onClose={closeDossier} />,
-                              document.body,
-                            )}
-                        </div>
+                        <button
+                          key={guide.stage}
+                          type="button"
+                          className={`deck-step-btn ${
+                            isStepActive ? "is-active" : ""
+                          }`}
+                          onClick={() => handleStepClick(guide.stage)}
+                        >
+                          <em>{String(stepIndex + 1).padStart(2, "0")}</em>
+                          <span>{read(guide.label)}</span>
+                        </button>
                       );
                     })}
                   </div>
-                </section>
-              ))}
+                  <div
+                    className={`deck-steps__caption ${
+                      activeGuide ? "is-highlighted" : ""
+                    }`}
+                    aria-live="polite"
+                  >
+                    {activeGuide ? (
+                      <>
+                        <strong>{read(activeGuide.label)}</strong>
+                        <p>{read(activeGuide.detail)}</p>
+                      </>
+                    ) : (
+                      <p>{read(deck.stepIdlePrompt)}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="deck-dossier">
+                  <div className="deck-dossier__info">
+                    <p className="deck-dossier__eyebrow">
+                      {read(deck.evidenceTitle)}
+                    </p>
+                    <p className="deck-dossier__summary">
+                      {read(currentRoom.summary)}
+                    </p>
+                    {currentRoom.proof?.roles?.length > 0 && (
+                      <ul className="deck-role-tags">
+                        {currentRoom.proof.roles.map((role) => (
+                          <li key={read(role)}>{read(role)}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div className="deck-dossier__proof">
+                    {currentRoom.proof?.assets?.length > 0 && (
+                      <>
+                        <div className="deck-proof-head">
+                          <span>{read(currentRoom.proof.label)}</span>
+                          <small>{read(deck.enlargeHint)}</small>
+                        </div>
+                        <div className="deck-proof-thumbs">
+                          {currentRoom.proof.assets.map((asset, assetIdx) => (
+                            <button
+                              key={asset.src}
+                              type="button"
+                              className="deck-proof-thumb"
+                              onClick={() =>
+                                onOpenEvidence?.(
+                                  currentItem.roomIndex,
+                                  assetIdx,
+                                )
+                              }
+                            >
+                              <img
+                                src={asset.src}
+                                alt={asset.alt}
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+
+                    {currentRoom.proof?.videos?.length > 0 && (
+                      <div className="deck-proof-links">
+                        {currentRoom.proof.videos.map((video) => (
+                          <a
+                            key={video.url}
+                            href={video.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="deck-proof-link"
+                          >
+                            <span>{read(video.type)}</span>
+                            <strong>{read(video.title)}</strong>
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      className="deck-gallery-btn"
+                      onClick={() =>
+                        onOpenEvidence?.(currentItem.roomIndex, 0)
+                      }
+                    >
+                      {read(deck.openFullGallery)} →
+                    </button>
+                  </div>
+                </div>
+              </article>
             </div>
           </div>
-
-          <footer className="factory-console" aria-hidden="true">
-            <div>
-              <p>{read(t.principles)}</p>
-              <span>{read(t.principlesText)}</span>
-            </div>
-            <div>
-              <p>{read(t.machineStatus)}</p>
-              <strong>{read(t.allOperational)}</strong>
-            </div>
-            <div>
-              <p>{read(t.activeFeed)}</p>
-              <span>{selectedRoom ? read(selectedRoom.title) : read(t.selectRoom)}</span>
-            </div>
-          </footer>
         </div>
-      </div>
+      ) : (
+        <div className="brief-grid">
+          {floorItems.map((item) => {
+            const room = item.room;
+            const proof = room.proof;
+            return (
+              <article className="brief-card" key={room.id}>
+                <header className="brief-card__head">
+                  <span>
+                    LV-{item.floorId} · {room.period}
+                  </span>
+                  <small>{read(roomFunctions[room.id])}</small>
+                </header>
+                <h3>{read(room.title)}</h3>
+                <p className="brief-card__discipline">{read(room.discipline)}</p>
+                <p className="brief-card__summary">{read(room.summary)}</p>
+                {proof?.roles?.length > 0 && (
+                  <ul className="deck-role-tags">
+                    {proof.roles.map((role) => (
+                      <li key={read(role)}>{read(role)}</li>
+                    ))}
+                  </ul>
+                )}
+                {proof?.assets?.length > 0 && (
+                  <div className="brief-card__thumbs">
+                    {proof.assets.slice(0, 4).map((asset, assetIdx) => (
+                      <button
+                        key={asset.src}
+                        type="button"
+                        className="deck-proof-thumb"
+                        onClick={() =>
+                          onOpenEvidence?.(item.roomIndex, assetIdx)
+                        }
+                      >
+                        <img
+                          src={asset.src}
+                          alt={asset.alt}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {proof?.videos?.length > 0 && (
+                  <div className="deck-proof-links">
+                    {proof.videos.map((video) => (
+                      <a
+                        key={video.url}
+                        href={video.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="deck-proof-link"
+                      >
+                        <span>{read(video.type)}</span>
+                        <strong>{read(video.title)}</strong>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      <footer className="factory-console" aria-hidden="true">
+        <div>
+          <p>{read(t.principles)}</p>
+          <span>{read(t.principlesText)}</span>
+        </div>
+        <div>
+          <p>{read(t.machineStatus)}</p>
+          <strong>{read(t.allOperational)}</strong>
+        </div>
+        <div>
+          <p>{read(t.activeFeed)}</p>
+          <span>
+            LV-{currentItem.floorId} / {read(currentRoom.title)}
+          </span>
+        </div>
+      </footer>
     </section>
   );
 }

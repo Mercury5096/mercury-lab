@@ -24,11 +24,26 @@ function SectionHeading({ eyebrow, title, description }) {
 }
 
 function App() {
-  const [locale, setLocale] = useState("en");
+  const [locale, setLocale] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("mercuryLabLocale");
+      return saved === "zh" || saved === "en" ? saved : "en";
+    } catch {
+      return "en";
+    }
+  });
   const [activeCaseIndex, setActiveCaseIndex] = useState(null);
   const [activeAssetIndex, setActiveAssetIndex] = useState(0);
   const [emailCopied, setEmailCopied] = useState(false);
   const isZh = locale === "zh";
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("mercuryLabLocale", locale);
+    } catch {
+      // ignore storage errors
+    }
+  }, [locale]);
   const contactEmail = "merrcuy5096@gmail.com";
   const t = appCopy;
   const activeCase = activeCaseIndex === null ? null : caseFiles[activeCaseIndex];
@@ -43,19 +58,25 @@ function App() {
       return undefined;
     }
 
-    function closeOnEscape(event) {
+    function handleLightboxKey(event) {
       if (event.key === "Escape") {
         setActiveCaseIndex(null);
+      } else if (event.key === "ArrowRight" && activeAssets.length > 1) {
+        event.preventDefault();
+        setActiveAssetIndex((prev) => (prev + 1) % activeAssets.length);
+      } else if (event.key === "ArrowLeft" && activeAssets.length > 1) {
+        event.preventDefault();
+        setActiveAssetIndex((prev) => (prev - 1 + activeAssets.length) % activeAssets.length);
       }
     }
 
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [activeCaseIndex]);
+    window.addEventListener("keydown", handleLightboxKey);
+    return () => window.removeEventListener("keydown", handleLightboxKey);
+  }, [activeCaseIndex, activeAssets.length]);
 
-  function openCaseGallery(index) {
+  function openCaseGallery(index, assetIndex = 0) {
     setActiveCaseIndex(index);
-    setActiveAssetIndex(0);
+    setActiveAssetIndex(assetIndex);
   }
 
   return (
@@ -93,6 +114,7 @@ function App() {
           title={read(sectionContent.factory.title, locale)}
           description={read(sectionContent.factory.description, locale)}
           locale={locale}
+          onOpenEvidence={openCaseGallery}
         />
 
         <section className="usage section-shell" id="use">
@@ -171,7 +193,14 @@ function App() {
                 <div>
                   <p className="eyebrow">{read(t.cases.selectedEvidence, locale)}</p>
                   <h3>{read(activeCase.title, locale)}</h3>
-                  {activeProof?.label && <span>{read(activeProof.label, locale)}</span>}
+                  {activeProof?.label && (
+                    <span>
+                      {read(activeProof.label, locale)}
+                      {activeAssets.length > 1
+                        ? ` (${activeAssetIndex + 1} / ${activeAssets.length})`
+                        : ""}
+                    </span>
+                  )}
                 </div>
                 <button type="button" onClick={() => setActiveCaseIndex(null)}>
                   {read(t.cases.closeGallery, locale)}

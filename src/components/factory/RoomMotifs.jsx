@@ -183,11 +183,11 @@ const interiors = {
   "ai-workflow-lab": <AiInterior />,
 };
 
-export default function RoomInterior({ locale, roomId }) {
+export default function RoomInterior({ locale, roomId, onStageSelect }) {
   if (roomId === "print-engine-room") {
     return (
       <span className="room-interior room-interior--print" aria-hidden="true">
-        <PrintEngineScene locale={locale} />
+        <PrintEngineScene locale={locale} onStageSelect={onStageSelect} />
       </span>
     );
   }
@@ -195,7 +195,7 @@ export default function RoomInterior({ locale, roomId }) {
   if (roomId === "cookbook-production-floor") {
     return (
       <span className="room-interior room-interior--cookbook" aria-hidden="true">
-        <CookbookProductionScene locale={locale} />
+        <CookbookProductionScene locale={locale} onStageSelect={onStageSelect} />
       </span>
     );
   }
@@ -203,7 +203,7 @@ export default function RoomInterior({ locale, roomId }) {
   if (roomId === "ai-workflow-lab") {
     return (
       <span className="room-interior room-interior--ai" aria-hidden="true">
-        <AiWorkflowLabScene locale={locale} />
+        <AiWorkflowLabScene locale={locale} onStageSelect={onStageSelect} />
       </span>
     );
   }
@@ -211,7 +211,7 @@ export default function RoomInterior({ locale, roomId }) {
   if (roomId === "story-archive-ip-office") {
     return (
       <span className="room-interior room-interior--story" aria-hidden="true">
-        <StoryArchiveScene locale={locale} />
+        <StoryArchiveScene locale={locale} onStageSelect={onStageSelect} />
       </span>
     );
   }
@@ -219,7 +219,7 @@ export default function RoomInterior({ locale, roomId }) {
   if (roomId === "editorial-kitchen") {
     return (
       <span className="room-interior room-interior--editorial" aria-hidden="true">
-        <EditorialKitchenScene locale={locale} />
+        <EditorialKitchenScene locale={locale} onStageSelect={onStageSelect} />
       </span>
     );
   }
@@ -227,7 +227,7 @@ export default function RoomInterior({ locale, roomId }) {
   if (roomId === "operation-control-room") {
     return (
       <span className="room-interior room-interior--operation" aria-hidden="true">
-        <OperationControlScene locale={locale} />
+        <OperationControlScene locale={locale} onStageSelect={onStageSelect} />
       </span>
     );
   }
@@ -235,7 +235,7 @@ export default function RoomInterior({ locale, roomId }) {
   if (roomId === "commerce-visual-line") {
     return (
       <span className="room-interior room-interior--commerce" aria-hidden="true">
-        <CommerceVisualScene locale={locale} />
+        <CommerceVisualScene locale={locale} onStageSelect={onStageSelect} />
       </span>
     );
   }
@@ -243,7 +243,7 @@ export default function RoomInterior({ locale, roomId }) {
   if (roomId === "multimedia-workshop") {
     return (
       <span className="room-interior room-interior--multimedia" aria-hidden="true">
-        <MultimediaWorkshopScene locale={locale} />
+        <MultimediaWorkshopScene locale={locale} onStageSelect={onStageSelect} />
       </span>
     );
   }
