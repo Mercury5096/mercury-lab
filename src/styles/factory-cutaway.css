@@ -2283,22 +2283,24 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.6rem;
-    padding: 0.48rem 0.9rem;
-    background: rgba(228, 168, 60, 0.18);
-    border-left: 3px solid var(--amber);
-    border-bottom: 1px solid rgba(18, 54, 90, 0.2);
+    padding: 0.56rem 0.95rem;
+    background: #f6be44;
+    border-left: 4px solid #081c31;
+    border-bottom: 1px solid rgba(8, 28, 49, 0.25);
     color: #081c31;
-    font-size: 0.74rem;
-    font-weight: 600;
+    font-size: 0.78rem;
+    font-weight: 700;
   }
 
   .mobile-landscape-banner button {
-    border: 0;
-    background: transparent;
+    border: 1px solid rgba(8, 28, 49, 0.25);
+    border-radius: 4px;
+    background: rgba(8, 28, 49, 0.08);
     color: #081c31;
     font-size: 0.85rem;
+    font-weight: 700;
     cursor: pointer;
-    padding: 0.15rem 0.35rem;
+    padding: 0.18rem 0.45rem;
   }
 }
 
