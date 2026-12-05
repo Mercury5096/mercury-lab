@@ -2,10 +2,10 @@ import {
   brand,
   appCopy,
   caseFiles,
-  processingModes,
+  labExperiments,
   rooms,
   sectionContent,
-  usageSteps,
+  worksBridge,
 } from "./content";
 import { useEffect, useState } from "react";
 import ContentFactory from "./components/ContentFactory";
@@ -24,11 +24,57 @@ function SectionHeading({ eyebrow, title, description }) {
 }
 
 function App() {
-  const [locale, setLocale] = useState("en");
+  const [locale, setLocale] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("mercuryLabLocale");
+      return saved === "zh" || saved === "en" ? saved : "en";
+    } catch {
+      return "en";
+    }
+  });
   const [activeCaseIndex, setActiveCaseIndex] = useState(null);
   const [activeAssetIndex, setActiveAssetIndex] = useState(0);
   const [emailCopied, setEmailCopied] = useState(false);
   const isZh = locale === "zh";
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("mercuryLabLocale", locale);
+    } catch {
+      // ignore storage errors
+    }
+  }, [locale]);
+
+  useEffect(() => {
+    const nodes = document.querySelectorAll("[data-reveal]");
+    if (!nodes.length) {
+      return undefined;
+    }
+
+    if (
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      nodes.forEach((node) => node.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
   const contactEmail = "merrcuy5096@gmail.com";
   const t = appCopy;
   const activeCase = activeCaseIndex === null ? null : caseFiles[activeCaseIndex];
@@ -43,19 +89,25 @@ function App() {
       return undefined;
     }
 
-    function closeOnEscape(event) {
+    function handleLightboxKey(event) {
       if (event.key === "Escape") {
         setActiveCaseIndex(null);
+      } else if (event.key === "ArrowRight" && activeAssets.length > 1) {
+        event.preventDefault();
+        setActiveAssetIndex((prev) => (prev + 1) % activeAssets.length);
+      } else if (event.key === "ArrowLeft" && activeAssets.length > 1) {
+        event.preventDefault();
+        setActiveAssetIndex((prev) => (prev - 1 + activeAssets.length) % activeAssets.length);
       }
     }
 
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [activeCaseIndex]);
+    window.addEventListener("keydown", handleLightboxKey);
+    return () => window.removeEventListener("keydown", handleLightboxKey);
+  }, [activeCaseIndex, activeAssets.length]);
 
-  function openCaseGallery(index) {
+  function openCaseGallery(index, assetIndex = 0) {
     setActiveCaseIndex(index);
-    setActiveAssetIndex(0);
+    setActiveAssetIndex(assetIndex);
   }
 
   return (
@@ -67,8 +119,7 @@ function App() {
         </a>
         <nav aria-label="Main navigation">
           <a href="#factory">{read(t.nav.factory, locale)}</a>
-          <a href="#modes">{read(t.nav.modes, locale)}</a>
-          <a href="#cases">{read(t.nav.cases, locale)}</a>
+          <a href="#experiments">{read(t.nav.experiments, locale)}</a>
           <a href="#protocol">{read(t.nav.protocol, locale)}</a>
         </nav>
         <div className="header-tools">
@@ -93,66 +144,61 @@ function App() {
           title={read(sectionContent.factory.title, locale)}
           description={read(sectionContent.factory.description, locale)}
           locale={locale}
+          onOpenEvidence={openCaseGallery}
         />
 
-        <section className="usage section-shell" id="use">
+        {/* Slimmed-down Lab Experiments Showcase (Non-overlapping with Mercury Works) */}
+        <section className="experiments section-shell reveal-section" id="experiments" data-reveal>
           <SectionHeading
-            eyebrow={read(sectionContent.usage.eyebrow, locale)}
-            title={read(sectionContent.usage.title, locale)}
-            description={read(sectionContent.usage.description, locale)}
+            eyebrow={read(labExperiments.eyebrow, locale)}
+            title={read(labExperiments.title, locale)}
+            description={read(labExperiments.description, locale)}
           />
-          <div className="usage-grid">
-            {usageSteps.map((step) => (
-              <article key={step.number}>
-                <span>{step.number}</span>
-                <h3>{read(step.title, locale)}</h3>
-                <p>{read(step.body, locale)}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="modes section-shell" id="modes">
-          <SectionHeading
-            eyebrow={read(sectionContent.modes.eyebrow, locale)}
-            title={read(sectionContent.modes.title, locale)}
-          />
-          <div className="mode-list">
-            {processingModes.map((mode) => (
-              <article key={mode.id}>
-                <p className="mode-tag">{read(t.cases.modeTag, locale)}</p>
-                <h3>{read(mode.label, locale)}</h3>
-                <p>{read(mode.description, locale)}</p>
-                <code>{read(mode.route, locale)}</code>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="cases section-shell" id="cases">
-          <SectionHeading
-            eyebrow={read(sectionContent.cases.eyebrow, locale)}
-            title={read(sectionContent.cases.title, locale)}
-            description={read(sectionContent.cases.description, locale)}
-          />
-          <div className="case-grid">
-            {caseFiles.map((file, index) => (
-              <article key={file.title.en}>
-                <p className="file-number">
-                  {t.cases.filePrefix} {String(index + 1).padStart(2, "0")}
-                </p>
-                <h3>{read(file.title, locale)}</h3>
-                <p>{read(file.note, locale)}</p>
-                <button
-                  className={`case-evidence-button ${
-                    file.displayLevel === "abstract" ? "restricted" : ""
-                  }`}
-                  type="button"
-                  aria-label={`${read(file.title, locale)} / ${read(t.cases.openEvidence, locale)}`}
-                  onClick={() => openCaseGallery(index)}
+          <div className="experiments-grid">
+            {labExperiments.items.map((item) => (
+              <article className="experiment-card" key={item.id}>
+                <a
+                  className="experiment-card__media"
+                  href={item.demoUrl}
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  {read(file.status, locale)}
-                </button>
+                  <img src={item.image} alt={read(item.title, locale)} loading="lazy" decoding="async" />
+                  <span className="experiment-card__badge">{read(item.badge, locale)}</span>
+                </a>
+                <div className="experiment-card__body">
+                  <h3>{read(item.title, locale)}</h3>
+                  <p>{read(item.summary, locale)}</p>
+                  <small className="experiment-card__role">{read(item.role, locale)}</small>
+                  <div className="experiment-card__actions">
+                    <a
+                      className="experiment-btn experiment-btn--primary"
+                      href={item.demoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {read(labExperiments[item.demoLabelKey] ?? labExperiments.launchLabel, locale)} ↗
+                    </a>
+                    {item.repoUrl && (
+                      <a
+                        className="experiment-btn experiment-btn--ghost"
+                        href={item.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {read(labExperiments.sourceLabel, locale)}
+                      </a>
+                    )}
+                    {item.inquiryEmail && (
+                      <a
+                        className="experiment-btn experiment-btn--ghost"
+                        href={item.inquiryEmail}
+                      >
+                        {read(labExperiments.inquiryLabel, locale)}
+                      </a>
+                    )}
+                  </div>
+                </div>
               </article>
             ))}
           </div>
@@ -171,7 +217,14 @@ function App() {
                 <div>
                   <p className="eyebrow">{read(t.cases.selectedEvidence, locale)}</p>
                   <h3>{read(activeCase.title, locale)}</h3>
-                  {activeProof?.label && <span>{read(activeProof.label, locale)}</span>}
+                  {activeProof?.label && (
+                    <span>
+                      {read(activeProof.label, locale)}
+                      {activeAssets.length > 1
+                        ? ` (${activeAssetIndex + 1} / ${activeAssets.length})`
+                        : ""}
+                    </span>
+                  )}
                 </div>
                 <button type="button" onClick={() => setActiveCaseIndex(null)}>
                   {read(t.cases.closeGallery, locale)}
@@ -222,7 +275,7 @@ function App() {
           </section>
         )}
 
-        <section className="protocol section-shell" id="protocol">
+        <section className="protocol section-shell reveal-section" id="protocol" data-reveal>
           <SectionHeading
             eyebrow={read(sectionContent.protocol.eyebrow, locale)}
             title={read(sectionContent.protocol.title, locale)}
@@ -249,6 +302,17 @@ function App() {
                     ? read(t.collaboration.contactEmailCopied, locale)
                     : read(t.collaboration.contactEmail, locale)}
                 </button>
+              </div>
+
+              <div className="works-bridge-card">
+                <span className="works-bridge-card__eyebrow">
+                  {read(worksBridge.eyebrow, locale)}
+                </span>
+                <h4>{read(worksBridge.title, locale)}</h4>
+                <p>{read(worksBridge.description, locale)}</p>
+                <span className="works-bridge-card__pill">
+                  {read(worksBridge.ctaLabel, locale)}
+                </span>
               </div>
             </div>
             <ul className="protocol-rules">

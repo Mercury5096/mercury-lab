@@ -176,12 +176,12 @@ button {
 
 .section-shell {
   scroll-margin-top: 72px;
-  padding: clamp(4.25rem, 8vw, 7rem) 0;
+  padding: clamp(2.1rem, 4vw, 3.4rem) 0;
   border-bottom: 1px solid var(--line);
 }
 
 .eyebrow {
-  margin: 0 0 1rem;
+  margin: 0 0 0.55rem;
   color: var(--amber);
   font-family: Consolas, monospace;
   font-size: 0.72rem;
@@ -386,7 +386,7 @@ button {
   grid-template-columns: 1fr minmax(18rem, 30rem);
   column-gap: 2rem;
   align-items: end;
-  margin-bottom: clamp(2.2rem, 4vw, 3.5rem);
+  margin-bottom: clamp(1.15rem, 2.2vw, 1.75rem);
 }
 
 .section-heading .eyebrow {
@@ -1873,6 +1873,265 @@ button {
     right: 0.45rem;
     bottom: 0.45rem;
   }
+}
+
+/* ===== Scroll Reveal & Subtle Motion for Lower Sections ===== */
+.reveal-section .section-heading,
+.reveal-section .usage-grid article,
+.reveal-section .mode-list article,
+.reveal-section .case-grid article,
+.reveal-section .protocol-statement,
+.reveal-section .protocol-rules li {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+.reveal-section.is-visible .section-heading,
+.reveal-section.is-visible .usage-grid article,
+.reveal-section.is-visible .mode-list article,
+.reveal-section.is-visible .case-grid article,
+.reveal-section.is-visible .protocol-statement,
+.reveal-section.is-visible .protocol-rules li {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-section.is-visible .usage-grid article:nth-child(2),
+.reveal-section.is-visible .mode-list article:nth-child(2),
+.reveal-section.is-visible .case-grid article:nth-child(2),
+.reveal-section.is-visible .protocol-rules li:nth-child(2) { transition-delay: 80ms; }
+
+.reveal-section.is-visible .usage-grid article:nth-child(3),
+.reveal-section.is-visible .mode-list article:nth-child(3),
+.reveal-section.is-visible .case-grid article:nth-child(3),
+.reveal-section.is-visible .protocol-rules li:nth-child(3) { transition-delay: 160ms; }
+
+.reveal-section.is-visible .case-grid article:nth-child(4),
+.reveal-section.is-visible .protocol-rules li:nth-child(4) { transition-delay: 220ms; }
+
+.reveal-section.is-visible .case-grid article:nth-child(5),
+.reveal-section.is-visible .protocol-rules li:nth-child(5) { transition-delay: 280ms; }
+
+.reveal-section.is-visible .case-grid article:nth-child(6) { transition-delay: 320ms; }
+.reveal-section.is-visible .case-grid article:nth-child(7) { transition-delay: 360ms; }
+.reveal-section.is-visible .case-grid article:nth-child(8) { transition-delay: 400ms; }
+
+.usage-grid article:hover,
+.mode-list article:hover,
+.case-grid article:hover {
+  border-color: rgba(228, 168, 60, 0.55);
+  background: rgba(228, 168, 60, 0.045);
+}
+
+/* ===== Lab Experiments Showcase & Mercury Works Bridge ===== */
+.experiments-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.experiment-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--line-bright);
+  background: rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+.reveal-section .experiment-card {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.reveal-section.is-visible .experiment-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-section.is-visible .experiment-card:nth-child(2) { transition-delay: 80ms; }
+.reveal-section.is-visible .experiment-card:nth-child(3) { transition-delay: 160ms; }
+.reveal-section.is-visible .experiment-card:nth-child(4) { transition-delay: 240ms; }
+
+.experiment-card:hover {
+  border-color: rgba(228, 168, 60, 0.72);
+  background: rgba(228, 168, 60, 0.05);
+}
+
+.experiment-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: #081c31;
+}
+
+.experiment-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.experiment-card:hover .experiment-card__media img {
+  transform: scale(1.03);
+}
+
+.experiment-card__badge {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.28rem 0.62rem;
+  background: rgba(8, 28, 49, 0.92);
+  border-left: 3px solid var(--amber);
+  color: var(--amber);
+  font-family: Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.experiment-card__body {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding: 1.15rem 1.25rem 1.25rem;
+}
+
+.experiment-card__body h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--text);
+}
+
+.experiment-card__body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.62;
+}
+
+.experiment-card__role {
+  font-family: Consolas, monospace;
+  font-size: 0.7rem;
+  color: var(--teal);
+  letter-spacing: 0.04em;
+}
+
+.experiment-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+
+.experiment-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.48rem 0.85rem;
+  border: 1px solid var(--line-bright);
+  font-family: Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.experiment-btn--primary {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #081c31;
+}
+
+.experiment-btn--primary:hover {
+  background: #ffd166;
+  border-color: #ffd166;
+}
+
+.experiment-btn--ghost {
+  background: transparent;
+  color: var(--text);
+}
+
+.experiment-btn--ghost:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.works-bridge-card {
+  margin-top: 1.4rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid rgba(228, 168, 60, 0.45);
+  background: rgba(228, 168, 60, 0.06);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.works-bridge-card__eyebrow {
+  font-family: Consolas, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.works-bridge-card h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text);
+}
+
+.works-bridge-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.works-bridge-card__pill {
+  justify-self: start;
+  margin-top: 0.25rem;
+  padding: 0.34rem 0.72rem;
+  border: 1px solid rgba(120, 198, 192, 0.42);
+  color: var(--teal);
+  font-family: Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 780px) {
+  .experiments-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Ensure unified 16:9 deck scenes are never cropped into portrait by legacy mobile rules */
+.deck-card__scene {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+}
+
+.deck-card__scene .room-interior {
+  inset: 0 !important;
+  opacity: 1 !important;
+}
+
+.deck-card__scene .ai-v2-backdrop {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

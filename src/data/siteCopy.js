@@ -537,8 +537,7 @@ export const caseFiles = [
 export const appCopy = {
   nav: {
     factory: copy("Factory", "工廠"),
-    modes: copy("Routes", "路線"),
-    cases: copy("Evidence", "證據"),
+    experiments: copy("Experiments", "實驗展廳"),
     protocol: copy("Collaborate", "合作"),
   },
   header: {
@@ -637,6 +636,346 @@ export const factoryCopy = {
   roomShell: {
     openDossier: copy("Open dossier", "打開檔案"),
   },
+  deck: {
+    roleBadge: copy(
+      "Mercury Ooi · Content Production PM / Editorial / Multimedia / AI Workflow",
+      "Mercury Ooi · 內容製作 PM / 編輯製作 / 多媒體協調 / AI 工作流",
+    ),
+    ctaCases: copy("Try Lab Experiments", "前往實驗展廳"),
+    ctaContact: copy("Hire / Collaborate", "合作與聯絡"),
+    modeDeck: copy("Interactive Floor Deck", "互動翻卡工廠"),
+    modeBrief: copy("HR 30s Quick Brief", "HR 30 秒速覽"),
+    modeAria: copy("Switch showcase view mode", "切換展示模式"),
+    highlights: [
+      {
+        value: "20+ yrs",
+        label: copy("Print to AI Cross-media", "印刷到 AI 跨媒體實戰"),
+      },
+      {
+        value: "50+",
+        label: copy("Cookbook Publishing Projects", "本食譜出版專案協調"),
+      },
+      {
+        value: "8 Rooms",
+        label: copy("End-to-End Production Stages", "個端到端製作流程模組"),
+      },
+    ],
+    prevFloor: copy("Prev", "上一層"),
+    nextFloor: copy("Next", "下一層"),
+    openDeckBtn: copy("Open 8-Floor Production Deck →", "翻開 8 層製作工坊 →"),
+    allFloorsBtn: copy("Floors", "樓層"),
+    replayIntroBtn: copy("Replay Intro", "重播開場"),
+    expandProfile: copy("Expand Profile ▾", "展開簡介 ▾"),
+    collapseProfile: copy("Collapse ▴", "收合簡介 ▴"),
+    rotateHint: copy(
+      "Rotate phone to landscape for the best 16:9 interactive studio view.",
+      "建議將手機轉為橫向，獲得最佳 16:9 互動工坊視野。",
+    ),
+    floorHint: copy("Use ← → keys or header controls to flip floors", "按鍵盤 ← → 或卡片右上角按鈕翻頁"),
+    touchSwipeHint: copy(
+      "👈 Swipe left / right on the card to flip pages",
+      "👈 左右滑動卡片即可上下翻頁",
+    ),
+    coverSwipePrompt: copy(
+      "👈 Swipe left anywhere on this card to open the 8-floor studio",
+      "👈 在卡片上向左滑動，即可翻開 8 層製作工坊",
+    ),
+    stepGuideTitle: copy("Workflow Steps — Click scene or step", "工作流程步驟 — 點擊場景或下方按鈕查看細節"),
+    stepIdlePrompt: copy(
+      "Click any highlighted station in the room above or pick a step below to see what happens at each stage.",
+      "點擊上方房間裡的發光物件，或直接點下方步驟按鈕，看看這個階段具體在做什麼。",
+    ),
+    evidenceTitle: copy("Key Outcome & Proof", "核心成果與作品證據"),
+    enlargeHint: copy("Click image to enlarge", "點擊圖片放大"),
+    openFullGallery: copy("Open Full Gallery", "開啟完整相冊"),
+    briefLead: copy(
+      "Need a fast overview? Scan all 8 career stages below with roles, outcomes, and clickable work samples.",
+      "時間有限嗎？下方用精簡卡片一次總覽 8 個職涯階段的負責角色、成果與可點擊放大的作品證據。",
+    ),
+  },
+};
+
+export const roomGuides = {
+  "print-engine-room": [
+    {
+      stage: "scan",
+      label: copy("Scan", "掃描"),
+      detail: copy(
+        "Digitize source comic pages and print materials while checking resolution, bleed, and asset completeness.",
+        "掃描與整理原始漫畫頁與印刷素材，先確認解析度、出血與檔案完整度。",
+      ),
+    },
+    {
+      stage: "arrange",
+      label: copy("Arrange", "編排"),
+      detail: copy(
+        "Fit translated dialogue into speech bubbles and structure dense leaflet/brochure layouts for clear reading.",
+        "將翻譯文字精準嵌排進對話框，並編排資訊密集的宣傳單與手冊版面。",
+      ),
+    },
+    {
+      stage: "proof",
+      label: copy("Proof", "校樣"),
+      detail: copy(
+        "Run prepress checks on typography, margins, color separation, and alignment before plates are made.",
+        "在製版前逐頁校對字級、邊距、分色與對位，確保印刷零失誤。",
+      ),
+    },
+    {
+      stage: "output",
+      label: copy("Output", "輸出"),
+      detail: copy(
+        "Package print-ready production files and coordinate final delivery with print vendors.",
+        "打包符合印刷規範的完稿檔案，並配合印廠完成最終交付。",
+      ),
+    },
+  ],
+  "editorial-kitchen": [
+    {
+      stage: "draft",
+      label: copy("Draft", "草稿"),
+      detail: copy(
+        "Gather food stories, conduct interviews, and turn raw material into readable magazine copy.",
+        "整理美食題材與採訪內容，撰寫符合雜誌調性的專題與食譜文案。",
+      ),
+    },
+    {
+      stage: "layout",
+      label: copy("Layout", "排版"),
+      detail: copy(
+        "Balance photography, headlines, and body copy across recurring food & lifestyle magazine spreads.",
+        "將攝影照片、標題與內文編排成具節奏感的美食生活雜誌跨頁。",
+      ),
+    },
+    {
+      stage: "edit",
+      label: copy("Edit", "編輯"),
+      detail: copy(
+        "Review flow, visual hierarchy, and factual accuracy across 24 recurring magazine issues.",
+        "在連續 24 期雜誌的截稿節奏中反覆審稿、調整版面層次與內容細節。",
+      ),
+    },
+    {
+      stage: "release",
+      label: copy("Release", "發布"),
+      detail: copy(
+        "Finalize cover and interior pages to meet fixed monthly print publication deadlines.",
+        "完成封面與內頁定稿，準時交付每一期的印刷出版排程。",
+      ),
+    },
+  ],
+  "cookbook-production-floor": [
+    {
+      stage: "plan",
+      label: copy("Plan", "企劃"),
+      detail: copy(
+        "Organize recipe lists, client goals, and page schedules across 50+ cookbook-related publishing projects.",
+        "規劃食譜目錄、客戶需求與頁數排程，累積協調 50+ 本食譜出版相關專案。",
+      ),
+    },
+    {
+      stage: "cook",
+      label: copy("Cook", "烹調"),
+      detail: copy(
+        "Coordinate with chefs and culinary teams to align cooking sequence, ingredients, and step accuracy.",
+        "與廚師及料理團隊現場溝通，對齊食材準備、烹調順序與步驟正確性。",
+      ),
+    },
+    {
+      stage: "style",
+      label: copy("Style", "造型"),
+      detail: copy(
+        "Support food styling, props, and plating presentation so each dish communicates clearly in print.",
+        "協助料理擺盤、道具搭配與視覺呈現，讓每道菜色在版面上清楚誘人。",
+      ),
+    },
+    {
+      stage: "capture",
+      label: copy("Capture", "拍攝"),
+      detail: copy(
+        "Guide photography angles for cover and step-by-step layouts, then carry assets straight into print.",
+        "配合封面與步驟圖需求確認拍攝視角，將素材無縫銜接至排版與印刷。",
+      ),
+    },
+  ],
+  "story-archive-ip-office": [
+    {
+      stage: "archive",
+      label: copy("Archive", "歸檔"),
+      detail: copy(
+        "Catalog story concepts, creator manuscripts, and worldbuilding notes into structured reference files.",
+        "將故事企劃、創作者原稿與世界觀資料整理為可追溯的結構化檔案。",
+      ),
+    },
+    {
+      stage: "develop",
+      label: copy("Develop", "開發"),
+      detail: copy(
+        "Work alongside creators to shape narrative arcs, character consistency, and cross-format potential.",
+        "與創作者協作打磨劇情脈絡、角色一致性與跨媒材延伸潛力。",
+      ),
+    },
+    {
+      stage: "review",
+      label: copy("Review", "審稿"),
+      detail: copy(
+        "Conduct editorial and quality checks on story pacing, visual drafts, and publication readiness.",
+        "針對敘事節奏、分鏡草稿與出版可行性進行編輯審核與回饋。",
+      ),
+    },
+    {
+      stage: "protect",
+      label: copy("Protect", "保護"),
+      detail: copy(
+        "Maintain rights awareness and clear release boundaries when presenting IP and collaborative work.",
+        "建立清楚的版權與公開邊界意識，妥善處理 IP 與合作作品的展示規範。",
+      ),
+    },
+  ],
+  "operation-control-room": [
+    {
+      stage: "intake",
+      label: copy("Intake", "接收"),
+      detail: copy(
+        "Clarify incoming briefs, campaign objectives, and constraints before production begins.",
+        "在製作啟動前釐清各方需求、活動目標、規格限制與交付條件。",
+      ),
+    },
+    {
+      stage: "assign",
+      label: copy("Assign", "分派"),
+      detail: copy(
+        "Break complex needs into clear tasks and align writers, designers, photographers, and stakeholders.",
+        "把複雜需求拆解為明確任務，串連文字、設計、攝影與相關利害人。",
+      ),
+    },
+    {
+      stage: "track",
+      label: copy("Track", "追蹤"),
+      detail: copy(
+        "Monitor schedules, asset handoffs, and review rounds to resolve bottlenecks early.",
+        "掌握排程進度、素材交接與修改回合，提早排除卡關風險。",
+      ),
+    },
+    {
+      stage: "deliver",
+      label: copy("Deliver", "交付"),
+      detail: copy(
+        "Verify final outputs against project goals and close each cycle with dependable delivery.",
+        "逐項核對最終成果是否符合專案目標，穩定完成每一輪交付。",
+      ),
+    },
+  ],
+  "commerce-visual-line": [
+    {
+      stage: "sample",
+      label: copy("Sample", "取樣"),
+      detail: copy(
+        "Review product photos, brand guidelines, and campaign key messages to set visual direction.",
+        "檢視商品圖、品牌規範與促銷重點，快速定出視覺主軸。",
+      ),
+    },
+    {
+      stage: "compose",
+      label: copy("Compose", "編排"),
+      detail: copy(
+        "Design clear promotional banners and product cards that highlight offers without visual clutter.",
+        "設計重點明確的活動橫幅與商品圖卡，兼顧資訊可讀性與吸睛度。",
+      ),
+    },
+    {
+      stage: "adapt",
+      label: copy("Adapt", "適配"),
+      detail: copy(
+        "Reformat master visuals across multiple marketplace ratios, mobile banners, and campaign slots.",
+        "將主視覺高效延伸適配至各電商平台尺寸、手機版位與活動專區。",
+      ),
+    },
+    {
+      stage: "export",
+      label: copy("Export", "輸出"),
+      detail: copy(
+        "Deliver platform-ready, properly sized visual assets ready for immediate campaign launch.",
+        "輸出符合各平台上架規格與檔案大小限制的視覺素材，即刻支援上線。",
+      ),
+    },
+  ],
+  "multimedia-workshop": [
+    {
+      stage: "storyboard",
+      label: copy("Storyboard", "分鏡"),
+      detail: copy(
+        "Translate concepts into scripts, shot lists, and visual storyboards before filming or animation.",
+        "在拍攝或動態製作前，把創意概念轉化為腳本、分鏡與畫面節奏。",
+      ),
+    },
+    {
+      stage: "edit",
+      label: copy("Edit", "剪輯"),
+      detail: copy(
+        "Coordinate filming, video editing, pacing, and motion graphics for coherent visual storytelling.",
+        "整合拍攝素材、影片剪輯、節奏控制與動態視覺，完成流暢敘事。",
+      ),
+    },
+    {
+      stage: "prototype",
+      label: copy("Prototype", "原型"),
+      detail: copy(
+        "Extend static and video storytelling into interactive web presentations and playable prototypes.",
+        "把平面與影音敘事延伸至互動網頁展示與可操作原型。",
+      ),
+    },
+    {
+      stage: "test",
+      label: copy("Test", "測試"),
+      detail: copy(
+        "Review user flow, playback, and cross-device display across competition and team projects.",
+        "在團隊與競賽專案中反覆測試互動流暢度、播放體驗與跨裝置呈現。",
+      ),
+    },
+  ],
+  "ai-workflow-lab": [
+    {
+      stage: "research",
+      label: copy("Research", "研究"),
+      detail: copy(
+        "Identify where AI tools can speed up ideation, asset prototyping, or content structuring.",
+        "評估 AI 工具在發想、素材原型與內容結構化上最實際的切入點。",
+      ),
+    },
+    {
+      stage: "prompt",
+      label: copy("Prompt", "提示"),
+      detail: copy(
+        "Design structured prompts, visual references, and repeatable constraints for consistent output.",
+        "建立結構化提示詞、視覺參考與規則約束，提高生成結果的一致性。",
+      ),
+    },
+    {
+      stage: "generate",
+      label: copy("Generate", "生成"),
+      detail: copy(
+        "Rapidly iterate interactive comics, visual novel prototypes, and marketing video drafts.",
+        "快速產出互動漫畫、視覺小說原型與行銷影片初稿，加速驗證想法。",
+      ),
+    },
+    {
+      stage: "review",
+      label: copy("Review", "審核"),
+      detail: copy(
+        "Apply human editorial judgment to fix pacing, coherence, factual accuracy, and rights limits.",
+        "由人工介入把關敘事節奏、視覺連貫性、事實正確性與版權邊界。",
+      ),
+    },
+    {
+      stage: "deliver",
+      label: copy("Deliver", "交付"),
+      detail: copy(
+        "Package tested prototypes into real web experiences and practical team workflows.",
+        "將驗證後的原型整合為可上線的網頁體驗與團隊可落地的製作流程。",
+      ),
+    },
+  ],
 };
 
 export const sceneCopy = {
@@ -705,4 +1044,86 @@ export const sceneCopy = {
     keySmall: copy("Human review loop", "人工審核回路"),
     keyStrong: copy("Gold / selected decision", "金色 / 精選決策"),
   },
+};
+
+export const labExperiments = {
+  eyebrow: copy("Lab Experiments", "實驗室展廳"),
+  title: copy(
+    "Playable prototypes and AI workflow tools you can try right now.",
+    "可直接點擊試玩的互動原型與 AI 工作流實驗。",
+  ),
+  description: copy(
+    "While Mercury Works curates my 23 commercial and publishing case studies, Mercury Lab hosts interactive web prototypes, game experiments, and AI-assisted tools.",
+    "商業與出版代表作收錄於主站 Mercury Works；這裡則集中展示實驗性質的互動網頁、敘事遊戲與 AI 輔助工具原型。",
+  ),
+  launchLabel: copy("Open Live Demo", "開啟線上試玩"),
+  showcaseLabel: copy("Open Showcase", "開啟線上展示"),
+  sourceLabel: copy("GitHub Source (BYOK)", "GitHub 原始碼（可自接 API）"),
+  inquiryLabel: copy("Inquire for Custom Fit", "來信洽詢客製"),
+  items: [
+    {
+      id: "hongbao",
+      badge: copy("Playable Prototype", "可線上試玩"),
+      title: copy("Hongbao — AI Interactive Comic", "《紅包》AI 互動漫畫"),
+      summary: copy(
+        "Master's research prototype exploring how AI-assisted visual generation integrates with human-directed pacing, branching narrative, and web comic reading.",
+        "碩士班研究原型，探索 AI 輔助視覺生成如何結合人工節奏控制、分支敘事與網頁互動閱讀。",
+      ),
+      role: copy("Narrative design · Prompt direction · Web prototype", "敘事設計 · 提示詞方向 · 網頁原型"),
+      image: assetPath("/assets/factory/ai-workflow/selected-ai-card-02.jpg"),
+      demoUrl: "https://mercury5096.github.io/interactive-comic-hongbao/index.html",
+      demoLabelKey: "launchLabel",
+    },
+    {
+      id: "after-the-rain",
+      badge: copy("Playable Prototype", "可線上試玩"),
+      title: copy("After the Rain — Visual Novel", "《雨天之後》視覺小說原型"),
+      summary: copy(
+        "Three-act branching visual novel prototype built with pure HTML/CSS/Vanilla JS, featuring typewriter pacing, expression switching, and auto-save.",
+        "以純前端打造的三幕分支視覺小說原型，包含打字機節奏、角色表情切換與自動存檔續玩機制。",
+      ),
+      role: copy("Story structure · Front-end prototype · UI flow", "故事結構 · 前端原型 · 互動流程"),
+      image: assetPath("/assets/factory/ai-workflow/selected-ai-card-03.jpg"),
+      demoUrl: "https://mercury5096.github.io/dating-sim-prototype/",
+      demoLabelKey: "launchLabel",
+    },
+    {
+      id: "printing-quote",
+      badge: copy("Test Prototype · Custom Data Required", "測試原型 · 需真實印務規格"),
+      title: copy("Book Printing Quote Prototype", "書籍印製報價試算原型"),
+      summary: copy(
+        "Interactive specification and pricing test prototype built from 20+ years of prepress logic. Live production requires real vendor specs and pricing data — feel free to email for custom adaptation.",
+        "將 20 年印刷前製與製程規格邏輯轉化為報價試算測試原型；實際商用需導入貴司真實紙張與印務規格數據，如有客製需求歡迎來信洽詢。",
+      ),
+      role: copy("Print domain logic · UX workflow · Prototype", "印刷規格邏輯 · 互動流程 · 原型實作"),
+      image: assetPath("/assets/factory/ai-workflow/selected-ai-card-04.jpg"),
+      demoUrl: "https://mercury5096.github.io/printing-quote-prototype/",
+      demoLabelKey: "launchLabel",
+      inquiryEmail: "mailto:merrcuy5096@gmail.com?subject=Printing%20Quote%20Tool%20Customization",
+    },
+    {
+      id: "ai-novel-studio",
+      badge: copy("Static Showcase · Open Source (API Ready)", "靜態展示版 · 提供原始碼自接 API"),
+      title: copy("AI Novel Studio (Showcase)", "AI 協作小說創作工具（展示版）"),
+      summary: copy(
+        "Static UI showcase demonstrating structured worldbuilding, character sheets, and human-in-the-loop chapter drafting. Full source code is available on GitHub for self-hosting with your own AI API key.",
+        "展示結構化世界觀、角色設定集與人機協作章節草稿介面。線上為純展示版，可至 GitHub 取得完整程式碼自行串接 AI API 使用。",
+      ),
+      role: copy("Workflow architecture · UI/UX design · HITL spec", "工作流架構 · 介面設計 · 人機協作規格"),
+      image: assetPath("/assets/factory/ai-workflow/selected-ai-card-05.jpg"),
+      demoUrl: "https://Mercury5096.github.io/ai-novel-studio-showcase/",
+      demoLabelKey: "showcaseLabel",
+      repoUrl: "https://github.com/Mercury5096/ai-novel-studio-showcase",
+    },
+  ],
+};
+
+export const worksBridge = {
+  eyebrow: copy("Flagship Portfolio", "旗艦作品集主站"),
+  title: copy("Mercury Works", "Mercury Works"),
+  description: copy(
+    "Looking for my formal CV, 23 commercial & publishing case studies, and curated role responsibilities? Visit the main Mercury Works portfolio.",
+    "想查看完整的 23 件商業與出版實績、權責拆解與正式求職履歷，歡迎前往旗艦主站 Mercury Works（即將正式上線）。",
+  ),
+  ctaLabel: copy("Mercury Works (Coming Next Week)", "Mercury Works（下週上線預告）"),
 };
