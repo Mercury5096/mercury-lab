@@ -59,7 +59,7 @@ function CoverSheetContent({
               {read(deck.openDeckBtn)}
             </button>
           )}
-          <a className="hero-cta hero-cta--primary" href="#cases">
+          <a className="hero-cta hero-cta--primary" href="#experiments">
             {read(deck.ctaCases)}
           </a>
           <a className="hero-cta hero-cta--secondary" href="#protocol">
@@ -292,7 +292,7 @@ export default function ContentFactory({
                   ? read(deck.collapseProfile)
                   : read(deck.expandProfile)}
               </button>
-              <a className="docked-mini-link" href="#cases">
+              <a className="docked-mini-link" href="#experiments">
                 {read(deck.ctaCases)}
               </a>
               <a className="docked-mini-link docked-mini-link--gold" href="#protocol">

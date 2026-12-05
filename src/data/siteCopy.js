@@ -537,8 +537,7 @@ export const caseFiles = [
 export const appCopy = {
   nav: {
     factory: copy("Factory", "工廠"),
-    modes: copy("Routes", "路線"),
-    cases: copy("Evidence", "證據"),
+    experiments: copy("Experiments", "實驗展廳"),
     protocol: copy("Collaborate", "合作"),
   },
   header: {
@@ -642,7 +641,7 @@ export const factoryCopy = {
       "Mercury Ooi · Content Production PM / Editorial / Multimedia / AI Workflow",
       "Mercury Ooi · 內容製作 PM / 編輯製作 / 多媒體協調 / AI 工作流",
     ),
-    ctaCases: copy("View Selected Work", "查看精選作品"),
+    ctaCases: copy("Try Lab Experiments", "前往實驗展廳"),
     ctaContact: copy("Hire / Collaborate", "合作與聯絡"),
     modeDeck: copy("Interactive Floor Deck", "互動翻卡工廠"),
     modeBrief: copy("HR 30s Quick Brief", "HR 30 秒速覽"),
@@ -1045,4 +1044,86 @@ export const sceneCopy = {
     keySmall: copy("Human review loop", "人工審核回路"),
     keyStrong: copy("Gold / selected decision", "金色 / 精選決策"),
   },
+};
+
+export const labExperiments = {
+  eyebrow: copy("Lab Experiments", "實驗室展廳"),
+  title: copy(
+    "Playable prototypes and AI workflow tools you can try right now.",
+    "可直接點擊試玩的互動原型與 AI 工作流實驗。",
+  ),
+  description: copy(
+    "While Mercury Works curates my 23 commercial and publishing case studies, Mercury Lab hosts interactive web prototypes, game experiments, and AI-assisted tools.",
+    "商業與出版代表作收錄於主站 Mercury Works；這裡則集中展示實驗性質的互動網頁、敘事遊戲與 AI 輔助工具原型。",
+  ),
+  launchLabel: copy("Open Live Demo", "開啟線上試玩"),
+  showcaseLabel: copy("Open Showcase", "開啟線上展示"),
+  sourceLabel: copy("GitHub Source (BYOK)", "GitHub 原始碼（可自接 API）"),
+  inquiryLabel: copy("Inquire for Custom Fit", "來信洽詢客製"),
+  items: [
+    {
+      id: "hongbao",
+      badge: copy("Playable Prototype", "可線上試玩"),
+      title: copy("Hongbao — AI Interactive Comic", "《紅包》AI 互動漫畫"),
+      summary: copy(
+        "Master's research prototype exploring how AI-assisted visual generation integrates with human-directed pacing, branching narrative, and web comic reading.",
+        "碩士班研究原型，探索 AI 輔助視覺生成如何結合人工節奏控制、分支敘事與網頁互動閱讀。",
+      ),
+      role: copy("Narrative design · Prompt direction · Web prototype", "敘事設計 · 提示詞方向 · 網頁原型"),
+      image: assetPath("/assets/factory/ai-workflow/selected-ai-card-02.jpg"),
+      demoUrl: "https://mercury5096.github.io/interactive-comic-hongbao/index.html",
+      demoLabelKey: "launchLabel",
+    },
+    {
+      id: "after-the-rain",
+      badge: copy("Playable Prototype", "可線上試玩"),
+      title: copy("After the Rain — Visual Novel", "《雨天之後》視覺小說原型"),
+      summary: copy(
+        "Three-act branching visual novel prototype built with pure HTML/CSS/Vanilla JS, featuring typewriter pacing, expression switching, and auto-save.",
+        "以純前端打造的三幕分支視覺小說原型，包含打字機節奏、角色表情切換與自動存檔續玩機制。",
+      ),
+      role: copy("Story structure · Front-end prototype · UI flow", "故事結構 · 前端原型 · 互動流程"),
+      image: assetPath("/assets/factory/ai-workflow/selected-ai-card-03.jpg"),
+      demoUrl: "https://mercury5096.github.io/dating-sim-prototype/",
+      demoLabelKey: "launchLabel",
+    },
+    {
+      id: "printing-quote",
+      badge: copy("Test Prototype · Custom Data Required", "測試原型 · 需真實印務規格"),
+      title: copy("Book Printing Quote Prototype", "書籍印製報價試算原型"),
+      summary: copy(
+        "Interactive specification and pricing test prototype built from 20+ years of prepress logic. Live production requires real vendor specs and pricing data — feel free to email for custom adaptation.",
+        "將 20 年印刷前製與製程規格邏輯轉化為報價試算測試原型；實際商用需導入貴司真實紙張與印務規格數據，如有客製需求歡迎來信洽詢。",
+      ),
+      role: copy("Print domain logic · UX workflow · Prototype", "印刷規格邏輯 · 互動流程 · 原型實作"),
+      image: assetPath("/assets/factory/ai-workflow/selected-ai-card-04.jpg"),
+      demoUrl: "https://mercury5096.github.io/printing-quote-prototype/",
+      demoLabelKey: "launchLabel",
+      inquiryEmail: "mailto:merrcuy5096@gmail.com?subject=Printing%20Quote%20Tool%20Customization",
+    },
+    {
+      id: "ai-novel-studio",
+      badge: copy("Static Showcase · Open Source (API Ready)", "靜態展示版 · 提供原始碼自接 API"),
+      title: copy("AI Novel Studio (Showcase)", "AI 協作小說創作工具（展示版）"),
+      summary: copy(
+        "Static UI showcase demonstrating structured worldbuilding, character sheets, and human-in-the-loop chapter drafting. Full source code is available on GitHub for self-hosting with your own AI API key.",
+        "展示結構化世界觀、角色設定集與人機協作章節草稿介面。線上為純展示版，可至 GitHub 取得完整程式碼自行串接 AI API 使用。",
+      ),
+      role: copy("Workflow architecture · UI/UX design · HITL spec", "工作流架構 · 介面設計 · 人機協作規格"),
+      image: assetPath("/assets/factory/ai-workflow/selected-ai-card-05.jpg"),
+      demoUrl: "https://Mercury5096.github.io/ai-novel-studio-showcase/",
+      demoLabelKey: "showcaseLabel",
+      repoUrl: "https://github.com/Mercury5096/ai-novel-studio-showcase",
+    },
+  ],
+};
+
+export const worksBridge = {
+  eyebrow: copy("Flagship Portfolio", "旗艦作品集主站"),
+  title: copy("Mercury Works", "Mercury Works"),
+  description: copy(
+    "Looking for my formal CV, 23 commercial & publishing case studies, and curated role responsibilities? Visit the main Mercury Works portfolio.",
+    "想查看完整的 23 件商業與出版實績、權責拆解與正式求職履歷，歡迎前往旗艦主站 Mercury Works（即將正式上線）。",
+  ),
+  ctaLabel: copy("Mercury Works (Coming Next Week)", "Mercury Works（下週上線預告）"),
 };
