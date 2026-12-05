@@ -1928,6 +1928,24 @@ button {
   background: rgba(228, 168, 60, 0.045);
 }
 
+/* Ensure unified 16:9 deck scenes are never cropped into portrait by legacy mobile rules */
+.deck-card__scene {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+}
+
+.deck-card__scene .room-interior {
+  inset: 0 !important;
+  opacity: 1 !important;
+}
+
+.deck-card__scene .ai-v2-backdrop {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

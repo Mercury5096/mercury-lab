@@ -20,6 +20,70 @@ const floorItems = floors.map((floor) => {
   };
 });
 
+function CoverSheetContent({
+  brandFirst,
+  brandSecond,
+  eyebrow,
+  heroEyebrow,
+  isDocked,
+  onEnterFloors,
+  positioning,
+  read,
+  statusCopy,
+  subtitle,
+  title,
+}) {
+  return (
+    <div className={`cover-card-surface ${isDocked ? "is-docked-masthead" : ""}`}>
+      <div className="factory-identity">
+        <p className="eyebrow">{heroEyebrow}</p>
+        <h1>
+          {brandFirst}
+          <span>{brandSecond}</span>
+        </h1>
+        <p className="factory-role-badge">{read(deck.roleBadge)}</p>
+      </div>
+
+      <div className="factory-intro">
+        <p className="eyebrow">{eyebrow}</p>
+        <h2>{title}</h2>
+        <p className="subtitle">{subtitle}</p>
+        <p className="positioning">{positioning}</p>
+        <div className="factory-hero-actions">
+          {!isDocked && (
+            <button
+              type="button"
+              className="hero-cta hero-cta--gold"
+              onClick={onEnterFloors}
+            >
+              {read(deck.openDeckBtn)}
+            </button>
+          )}
+          <a className="hero-cta hero-cta--primary" href="#cases">
+            {read(deck.ctaCases)}
+          </a>
+          <a className="hero-cta hero-cta--secondary" href="#protocol">
+            {read(deck.ctaContact)}
+          </a>
+        </div>
+      </div>
+
+      <aside className="factory-status" aria-label={statusCopy.drawingStatusAria}>
+        <p>{read(statusCopy.status)}</p>
+        <div className="factory-highlights">
+          {deck.highlights.map((item) => (
+            <div className="factory-highlight" key={item.value}>
+              <strong>{item.value}</strong>
+              <span>{read(item.label)}</span>
+            </div>
+          ))}
+        </div>
+        <small>{read(statusCopy.controlled)}</small>
+      </aside>
+    </div>
+  );
+}
+
 export default function ContentFactory({
   heroEyebrow,
   subtitle,
@@ -32,7 +96,10 @@ export default function ContentFactory({
   const read = (value) => readValue(value, locale);
   const [brandFirst, brandSecond] = brand.name.split(" ");
   const [viewMode, setViewMode] = useState("deck");
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isCoverOnDeck, setIsCoverOnDeck] = useState(true);
+  const [profileExpanded, setProfileExpanded] = useState(false);
+  const [dismissRotateHint, setDismissRotateHint] = useState(false);
+  const [floorIndex, setFloorIndex] = useState(0); // 0..7 => LV-07..LV-00
   const [flipDirection, setFlipDirection] = useState("next");
   const [activeStage, setActiveStage] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -51,9 +118,10 @@ export default function ContentFactory({
   });
 
   const sceneStageRef = useRef(null);
+  const touchStartRef = useRef(null);
   const t = factoryCopy.status;
 
-  const currentItem = floorItems[currentIndex];
+  const currentItem = floorItems[floorIndex];
   const currentRoom = currentItem.room;
   const currentGuides = roomGuides[currentRoom.id] ?? [];
   const activeGuide =
@@ -69,20 +137,68 @@ export default function ContentFactory({
   }
 
   function startIntroSequence() {
+    setViewMode("deck");
+    setIsCoverOnDeck(true);
+    setProfileExpanded(false);
+    setFloorIndex(0);
+    setActiveStage(null);
     setShowIntro(true);
   }
 
-  function selectFloor(nextIndex) {
+  function openDeckAtFloor(targetFloorIdx = 0, dir = "next") {
     const normalized =
-      ((nextIndex % floorItems.length) + floorItems.length) % floorItems.length;
-    if (normalized === currentIndex) {
-      setDrawerOpen(false);
-      return;
-    }
-    setFlipDirection(normalized > currentIndex ? "next" : "prev");
-    setCurrentIndex(normalized);
+      ((targetFloorIdx % floorItems.length) + floorItems.length) %
+      floorItems.length;
+    setFlipDirection(dir);
+    setFloorIndex(normalized);
+    setIsCoverOnDeck(false);
     setActiveStage(null);
     setDrawerOpen(false);
+  }
+
+  function handlePrevClick() {
+    if (isCoverOnDeck) {
+      openDeckAtFloor(floorItems.length - 1, "prev");
+    } else {
+      openDeckAtFloor(floorIndex - 1, "prev");
+    }
+  }
+
+  function handleNextClick() {
+    if (isCoverOnDeck) {
+      openDeckAtFloor(0, "next");
+    } else {
+      openDeckAtFloor(floorIndex + 1, "next");
+    }
+  }
+
+  function handleTouchStart(event) {
+    if (showIntro || event.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  }
+
+  function handleTouchEnd(event) {
+    if (!touchStartRef.current || showIntro || event.changedTouches.length !== 1) {
+      return;
+    }
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      if (dx < 0) {
+        // Swipe left -> Next page
+        handleNextClick();
+      } else {
+        // Swipe right -> Previous page
+        handlePrevClick();
+      }
+    }
   }
 
   function handleStepClick(stage) {
@@ -96,7 +212,7 @@ export default function ContentFactory({
   }
 
   useEffect(() => {
-    if (viewMode !== "deck") {
+    if (viewMode !== "deck" || showIntro) {
       return undefined;
     }
 
@@ -118,70 +234,92 @@ export default function ContentFactory({
       }
 
       if (event.key === "ArrowRight") {
-        setFlipDirection("next");
-        setCurrentIndex((prev) => (prev + 1) % floorItems.length);
-        setActiveStage(null);
+        if (isCoverOnDeck) {
+          openDeckAtFloor(0, "next");
+        } else {
+          openDeckAtFloor(floorIndex + 1, "next");
+        }
       } else if (event.key === "ArrowLeft") {
-        setFlipDirection("prev");
-        setCurrentIndex(
-          (prev) => (prev - 1 + floorItems.length) % floorItems.length,
-        );
-        setActiveStage(null);
+        if (isCoverOnDeck) {
+          openDeckAtFloor(floorItems.length - 1, "prev");
+        } else {
+          openDeckAtFloor(floorIndex - 1, "prev");
+        }
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [viewMode, drawerOpen]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewMode, drawerOpen, showIntro, isCoverOnDeck, floorIndex]);
+
+  const coverOnDeckNode = (
+    <CoverSheetContent
+      brandFirst={brandFirst}
+      brandSecond={brandSecond}
+      eyebrow={eyebrow}
+      heroEyebrow={heroEyebrow}
+      isDocked={false}
+      onEnterFloors={() => openDeckAtFloor(0, "next")}
+      positioning={positioning}
+      read={read}
+      statusCopy={t}
+      subtitle={subtitle}
+      title={title}
+    />
+  );
+
+  const showDockedBar = !isCoverOnDeck || viewMode === "brief";
 
   return (
-    <section className="factory factory-cutaway" id="factory">
-      {showIntro && (
-        <IntroCarousel3D locale={locale} onComplete={handleIntroComplete} />
+    <section className="factory factory-cutaway factory-unified-deck" id="factory">
+      {/* Collapsible Top Profile Bar once user flips into the deck */}
+      {showDockedBar && (
+        <header className="docked-masthead-wrap">
+          <div className="docked-slim-bar">
+            <div className="docked-slim-bar__id">
+              <strong>MERCURY LAB</strong>
+              <span>{read(deck.roleBadge)}</span>
+            </div>
+            <div className="docked-slim-bar__actions">
+              <button
+                type="button"
+                className="docked-expand-btn"
+                aria-expanded={profileExpanded}
+                onClick={() => setProfileExpanded((prev) => !prev)}
+              >
+                {profileExpanded
+                  ? read(deck.collapseProfile)
+                  : read(deck.expandProfile)}
+              </button>
+              <a className="docked-mini-link" href="#cases">
+                {read(deck.ctaCases)}
+              </a>
+              <a className="docked-mini-link docked-mini-link--gold" href="#protocol">
+                {read(deck.ctaContact)}
+              </a>
+            </div>
+          </div>
+
+          {profileExpanded && (
+            <div className="docked-expanded-body">
+              <CoverSheetContent
+                brandFirst={brandFirst}
+                brandSecond={brandSecond}
+                eyebrow={eyebrow}
+                heroEyebrow={heroEyebrow}
+                isDocked
+                onEnterFloors={() => openDeckAtFloor(0, "next")}
+                positioning={positioning}
+                read={read}
+                statusCopy={t}
+                subtitle={subtitle}
+                title={title}
+              />
+            </div>
+          )}
+        </header>
       )}
-
-      <header
-        className={`factory-masthead ${
-          !showIntro ? "is-revealed" : "is-pre-reveal"
-        }`}
-      >
-        <div className="factory-identity">
-          <p className="eyebrow">{heroEyebrow}</p>
-          <h1>
-            {brandFirst}
-            <span>{brandSecond}</span>
-          </h1>
-          <p className="factory-role-badge">{read(deck.roleBadge)}</p>
-        </div>
-
-        <div className="factory-intro">
-          <p className="eyebrow">{eyebrow}</p>
-          <h2>{title}</h2>
-          <p className="subtitle">{subtitle}</p>
-          <p className="positioning">{positioning}</p>
-          <div className="factory-hero-actions">
-            <a className="hero-cta hero-cta--primary" href="#cases">
-              {read(deck.ctaCases)}
-            </a>
-            <a className="hero-cta hero-cta--secondary" href="#protocol">
-              {read(deck.ctaContact)}
-            </a>
-          </div>
-        </div>
-
-        <aside className="factory-status" aria-label={t.drawingStatusAria}>
-          <p>{read(t.status)}</p>
-          <div className="factory-highlights">
-            {deck.highlights.map((item) => (
-              <div className="factory-highlight" key={item.value}>
-                <strong>{item.value}</strong>
-                <span>{read(item.label)}</span>
-              </div>
-            ))}
-          </div>
-          <small>{read(t.controlled)}</small>
-        </aside>
-      </header>
 
       <div className="factory-mode-bar">
         <div
@@ -210,19 +348,34 @@ export default function ContentFactory({
         </div>
 
         <div className="factory-mode-right">
-          <p className="factory-mode-hint">
+          <p className="factory-mode-hint factory-mode-hint--desktop">
             {viewMode === "deck" ? read(deck.floorHint) : read(deck.briefLead)}
+          </p>
+          <p className="factory-mode-hint factory-mode-hint--touch">
+            {viewMode === "deck" ? read(deck.touchSwipeHint) : read(deck.briefLead)}
           </p>
           <button
             type="button"
             className="replay-intro-btn"
             onClick={startIntroSequence}
-            title={locale === "zh" ? "重播 3D 樓層開場動畫" : "Replay 3D floor intro"}
           >
-            ↻ {locale === "zh" ? "重播開場" : "Replay Intro"}
+            ↻ {read(deck.replayIntroBtn)}
           </button>
         </div>
       </div>
+
+      {viewMode === "deck" && !dismissRotateHint && (
+        <div className="mobile-landscape-banner" role="status">
+          <span>📱 {read(deck.rotateHint)}</span>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => setDismissRotateHint(true)}
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {viewMode === "deck" ? (
         <div className="deck-layout deck-layout--wide">
@@ -237,7 +390,9 @@ export default function ContentFactory({
                   <div>
                     <p>{read(t.factoryRoute)}</p>
                     <strong>
-                      {read(t.viewingPrefix)} {currentItem.floorId}
+                      {isCoverOnDeck
+                        ? "COVER / Mercury Lab"
+                        : `${read(t.viewingPrefix)} ${currentItem.floorId}`}
                     </strong>
                   </div>
                   <button
@@ -249,14 +404,14 @@ export default function ContentFactory({
                   </button>
                 </div>
                 <ol>
-                  {floorItems.map((item, index) => {
-                    const isSelected = index === currentIndex;
+                  {floorItems.map((item, idx) => {
+                    const isSelected = !isCoverOnDeck && floorIndex === idx;
                     return (
                       <li key={item.roomId} className={isSelected ? "active" : ""}>
                         <button
                           type="button"
                           aria-current={isSelected ? "step" : undefined}
-                          onClick={() => selectFloor(index)}
+                          onClick={() => openDeckAtFloor(idx, idx >= floorIndex ? "next" : "prev")}
                         >
                           <span className="deck-elevator__meta">
                             <em>LV-{item.floorId}</em>
@@ -274,196 +429,222 @@ export default function ContentFactory({
           )}
 
           <div className="deck-stage-column">
-            <div className="deck-toolbar">
-              <div className="deck-toolbar__status">
-                <button
-                  type="button"
-                  className="deck-drawer-toggle"
-                  onClick={() => setDrawerOpen((prev) => !prev)}
-                  aria-expanded={drawerOpen}
+            <div
+              className={`deck-stack ${showIntro ? "is-assembling" : ""}`}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              {showIntro && (
+                <IntroCarousel3D
+                  coverPreview={coverOnDeckNode}
+                  locale={locale}
+                  onComplete={handleIntroComplete}
+                />
+              )}
+
+              {isCoverOnDeck ? (
+                <article
+                  key="cover-sheet"
+                  className={`deck-card deck-card--cover ${
+                    showIntro ? "is-hidden-for-intro" : `deck-card--flip-${flipDirection}`
+                  }`}
                 >
-                  ☰ {locale === "zh" ? "全部樓層" : "All Floors"}
-                </button>
-                <span className="deck-pill">LV-{currentItem.floorId}</span>
-                <span className="deck-counter">
-                  {String(currentIndex + 1).padStart(2, "0")} /{" "}
-                  {String(floorItems.length).padStart(2, "0")}
-                </span>
-                <span className="deck-period">{currentRoom.period}</span>
-              </div>
-
-              <div className="deck-quick-dots" aria-label={t.routeIndexAria}>
-                {floorItems.map((item, idx) => (
-                  <button
-                    key={item.roomId}
-                    type="button"
-                    className={`deck-dot-btn ${idx === currentIndex ? "is-active" : ""}`}
-                    onClick={() => selectFloor(idx)}
-                    title={`LV-${item.floorId} · ${read(item.room.title)}`}
-                  >
-                    {item.floorId}
-                  </button>
-                ))}
-              </div>
-
-              <div className="deck-toolbar__controls">
-                <button
-                  type="button"
-                  className="deck-nav-btn"
-                  onClick={() => selectFloor(currentIndex - 1)}
+                  {coverOnDeckNode}
+                  <div className="cover-swipe-bar">
+                    <span>{read(deck.coverSwipePrompt)}</span>
+                  </div>
+                </article>
+              ) : (
+                <article
+                  key={currentRoom.id}
+                  className={`deck-card deck-card--flip-${flipDirection}`}
                 >
-                  ← {read(deck.prevFloor)}
-                </button>
-                <button
-                  type="button"
-                  className="deck-nav-btn"
-                  onClick={() => selectFloor(currentIndex + 1)}
-                >
-                  {read(deck.nextFloor)} →
-                </button>
-              </div>
-            </div>
+                  {/* Integrated Header Bar with Floor Switcher & Prev/Next right inside the dark bar! */}
+                  <header className="deck-card__head deck-card__head--unified">
+                    <div className="deck-head-left">
+                      <button
+                        type="button"
+                        className="deck-head-drawer-btn"
+                        onClick={() => setDrawerOpen((prev) => !prev)}
+                        aria-expanded={drawerOpen}
+                      >
+                        ☰ {read(deck.allFloorsBtn)}
+                      </button>
+                      <div className="deck-head-titles">
+                        <span className="deck-card__meta">
+                          LV-{currentItem.floorId} · {currentRoom.period}
+                        </span>
+                        <h3>{read(currentRoom.title)}</h3>
+                        <small className="deck-head-sub">
+                          {read(currentRoom.discipline)}
+                        </small>
+                      </div>
+                    </div>
 
-            <div className="deck-stack">
-              <article
-                key={currentRoom.id}
-                className={`deck-card deck-card--flip-${flipDirection}`}
-              >
-                <header className="deck-card__head">
-                  <div>
-                    <span className="deck-card__meta">
-                      LV-{currentItem.floorId} · {currentRoom.period}
-                    </span>
-                    <h3>{read(currentRoom.title)}</h3>
-                  </div>
-                  <small>{read(currentRoom.discipline)}</small>
-                </header>
-
-                <div className="deck-card__scene" ref={sceneStageRef}>
-                  <RoomInterior
-                    locale={locale}
-                    roomId={currentRoom.id}
-                    onStageSelect={setActiveStage}
-                  />
-                </div>
-
-                <div className="deck-steps">
-                  <div className="deck-steps__head">
-                    <span>{read(deck.stepGuideTitle)}</span>
-                  </div>
-                  <div className="deck-steps__buttons">
-                    {currentGuides.map((guide, stepIndex) => {
-                      const isStepActive = activeStage === guide.stage;
-                      return (
-                        <button
-                          key={guide.stage}
-                          type="button"
-                          className={`deck-step-btn ${
-                            isStepActive ? "is-active" : ""
-                          }`}
-                          onClick={() => handleStepClick(guide.stage)}
-                        >
-                          <em>{String(stepIndex + 1).padStart(2, "0")}</em>
-                          <span>{read(guide.label)}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div
-                    className={`deck-steps__caption ${
-                      activeGuide ? "is-highlighted" : ""
-                    }`}
-                    aria-live="polite"
-                  >
-                    {activeGuide ? (
-                      <>
-                        <strong>{read(activeGuide.label)}</strong>
-                        <p>{read(activeGuide.detail)}</p>
-                      </>
-                    ) : (
-                      <p>{read(deck.stepIdlePrompt)}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="deck-dossier">
-                  <div className="deck-dossier__info">
-                    <p className="deck-dossier__eyebrow">
-                      {read(deck.evidenceTitle)}
-                    </p>
-                    <p className="deck-dossier__summary">
-                      {read(currentRoom.summary)}
-                    </p>
-                    {currentRoom.proof?.roles?.length > 0 && (
-                      <ul className="deck-role-tags">
-                        {currentRoom.proof.roles.map((role) => (
-                          <li key={read(role)}>{read(role)}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <div className="deck-dossier__proof">
-                    {currentRoom.proof?.assets?.length > 0 && (
-                      <>
-                        <div className="deck-proof-head">
-                          <span>{read(currentRoom.proof.label)}</span>
-                          <small>{read(deck.enlargeHint)}</small>
-                        </div>
-                        <div className="deck-proof-thumbs">
-                          {currentRoom.proof.assets.map((asset, assetIdx) => (
-                            <button
-                              key={asset.src}
-                              type="button"
-                              className="deck-proof-thumb"
-                              onClick={() =>
-                                onOpenEvidence?.(
-                                  currentItem.roomIndex,
-                                  assetIdx,
-                                )
-                              }
-                            >
-                              <img
-                                src={asset.src}
-                                alt={asset.alt}
-                                loading="lazy"
-                                decoding="async"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-
-                    {currentRoom.proof?.videos?.length > 0 && (
-                      <div className="deck-proof-links">
-                        {currentRoom.proof.videos.map((video) => (
-                          <a
-                            key={video.url}
-                            href={video.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="deck-proof-link"
+                    <div className="deck-head-controls">
+                      <div className="deck-head-dots" aria-label={t.routeIndexAria}>
+                        {floorItems.map((item, idx) => (
+                          <button
+                            key={item.roomId}
+                            type="button"
+                            className={`deck-head-dot ${
+                              floorIndex === idx ? "is-active" : ""
+                            }`}
+                            onClick={() =>
+                              openDeckAtFloor(idx, idx >= floorIndex ? "next" : "prev")
+                            }
+                            title={`LV-${item.floorId} · ${read(item.room.title)}`}
                           >
-                            <span>{read(video.type)}</span>
-                            <strong>{read(video.title)}</strong>
-                          </a>
+                            {item.floorId}
+                          </button>
                         ))}
                       </div>
-                    )}
 
-                    <button
-                      type="button"
-                      className="deck-gallery-btn"
-                      onClick={() =>
-                        onOpenEvidence?.(currentItem.roomIndex, 0)
-                      }
-                    >
-                      {read(deck.openFullGallery)} →
-                    </button>
+                      <div className="deck-head-arrows">
+                        <button
+                          type="button"
+                          className="deck-head-nav"
+                          onClick={handlePrevClick}
+                        >
+                          ← {read(deck.prevFloor)}
+                        </button>
+                        <button
+                          type="button"
+                          className="deck-head-nav deck-head-nav--gold"
+                          onClick={handleNextClick}
+                        >
+                          {read(deck.nextFloor)} →
+                        </button>
+                      </div>
+                    </div>
+                  </header>
+
+                  <div className="deck-card__scene" ref={sceneStageRef}>
+                    <RoomInterior
+                      locale={locale}
+                      roomId={currentRoom.id}
+                      onStageSelect={setActiveStage}
+                    />
                   </div>
-                </div>
-              </article>
+
+                  <div className="deck-steps">
+                    <div className="deck-steps__head">
+                      <span>{read(deck.stepGuideTitle)}</span>
+                    </div>
+                    <div className="deck-steps__buttons">
+                      {currentGuides.map((guide, stepIndex) => {
+                        const isStepActive = activeStage === guide.stage;
+                        return (
+                          <button
+                            key={guide.stage}
+                            type="button"
+                            className={`deck-step-btn ${
+                              isStepActive ? "is-active" : ""
+                            }`}
+                            onClick={() => handleStepClick(guide.stage)}
+                          >
+                            <em>{String(stepIndex + 1).padStart(2, "0")}</em>
+                            <span>{read(guide.label)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div
+                      className={`deck-steps__caption ${
+                        activeGuide ? "is-highlighted" : ""
+                      }`}
+                      aria-live="polite"
+                    >
+                      {activeGuide ? (
+                        <>
+                          <strong>{read(activeGuide.label)}</strong>
+                          <p>{read(activeGuide.detail)}</p>
+                        </>
+                      ) : (
+                        <p>{read(deck.stepIdlePrompt)}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="deck-dossier">
+                    <div className="deck-dossier__info">
+                      <p className="deck-dossier__eyebrow">
+                        {read(deck.evidenceTitle)}
+                      </p>
+                      <p className="deck-dossier__summary">
+                        {read(currentRoom.summary)}
+                      </p>
+                      {currentRoom.proof?.roles?.length > 0 && (
+                        <ul className="deck-role-tags">
+                          {currentRoom.proof.roles.map((role) => (
+                            <li key={role.en}>{read(role)}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    <div className="deck-dossier__proof">
+                      {currentRoom.proof?.assets?.length > 0 && (
+                        <>
+                          <div className="deck-proof-head">
+                            <span>{read(currentRoom.proof.label)}</span>
+                            <small>{read(deck.enlargeHint)}</small>
+                          </div>
+                          <div className="deck-proof-thumbs">
+                            {currentRoom.proof.assets.map((asset, assetIdx) => (
+                              <button
+                                key={asset.src}
+                                type="button"
+                                className="deck-proof-thumb"
+                                onClick={() =>
+                                  onOpenEvidence?.(
+                                    currentItem.roomIndex,
+                                    assetIdx,
+                                  )
+                                }
+                              >
+                                <img
+                                  src={asset.src}
+                                  alt={asset.alt}
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+
+                      {currentRoom.proof?.videos?.length > 0 && (
+                        <div className="deck-proof-links">
+                          {currentRoom.proof.videos.map((video) => (
+                            <a
+                              key={video.url}
+                              href={video.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="deck-proof-link"
+                            >
+                              <span>{read(video.type)}</span>
+                              <strong>{read(video.title)}</strong>
+                            </a>
+                          ))}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        className="deck-gallery-btn"
+                        onClick={() =>
+                          onOpenEvidence?.(currentItem.roomIndex, 0)
+                        }
+                      >
+                        {read(deck.openFullGallery)} →
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              )}
             </div>
           </div>
         </div>
@@ -486,7 +667,7 @@ export default function ContentFactory({
                 {proof?.roles?.length > 0 && (
                   <ul className="deck-role-tags">
                     {proof.roles.map((role) => (
-                      <li key={read(role)}>{read(role)}</li>
+                      <li key={role.en}>{read(role)}</li>
                     ))}
                   </ul>
                 )}
@@ -545,7 +726,9 @@ export default function ContentFactory({
         <div>
           <p>{read(t.activeFeed)}</p>
           <span>
-            LV-{currentItem.floorId} / {read(currentRoom.title)}
+            {isCoverOnDeck
+              ? "COVER / Mercury Lab"
+              : `LV-${currentItem.floorId} / ${read(currentRoom.title)}`}
           </span>
         </div>
       </footer>

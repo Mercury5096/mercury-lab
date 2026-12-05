@@ -1685,8 +1685,8 @@
 
 @media (max-width: 640px) {
   .deck-card__scene {
-    aspect-ratio: 4 / 3;
-    min-height: 260px;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
   }
 
   .deck-scene-badge {
@@ -1832,71 +1832,179 @@
   to { transform: translateX(0); }
 }
 
-/* ===== 3D Floor Unfold -> Stack -> Reveal Who I Am Intro ===== */
-.factory-masthead {
-  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+/* ===== A+C Unified Cover-Sheet Deck & In-Place Axonometric Assembly Intro ===== */
+
+.factory-unified-deck {
+  padding-top: 0;
 }
 
-.factory-masthead.is-pre-reveal {
+/* Cover Sheet Card (Card 00: "Who I Am" sitting right on top of the folded deck!) */
+.cover-card-surface {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.12fr) minmax(13rem, 0.58fr);
+  gap: clamp(1.25rem, 2.4vw, 2.2rem);
+  min-height: clamp(400px, 52vh, 510px);
+  align-items: center;
+  padding: clamp(1.6rem, 3.2vw, 2.8rem);
+  color: var(--blueprint-ink);
+  background:
+    radial-gradient(circle at 67% 56%, transparent 0 42px, rgba(18, 54, 90, 0.13) 43px 44px, transparent 45px 76px, rgba(18, 54, 90, 0.1) 77px 78px, transparent 79px),
+    linear-gradient(rgba(18, 54, 90, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18, 54, 90, 0.065) 1px, transparent 1px),
+    var(--blueprint-paper);
+  background-size: auto, 112px 112px, 112px 112px, auto;
+}
+
+.cover-card-surface > * {
+  min-width: 0;
+}
+
+/* Prevent MERCURY h1 from overflowing into middle column inside the card */
+.cover-card-surface .factory-identity h1 {
+  font-size: clamp(3.1rem, 5.2vw, 5.15rem);
+  line-height: 0.84;
+  letter-spacing: -0.065em;
+}
+
+.cover-card-surface.is-docked-masthead {
+  min-height: auto;
+  border: 1px solid rgba(18, 54, 90, 0.23);
+  border-bottom: 0;
+}
+
+.cover-card-surface.is-docked-masthead .factory-identity h1 {
+  font-size: clamp(3.4rem, 5.8vw, 5.8rem);
+}
+
+.docked-masthead-wrap {
+  animation: masthead-dock-in 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes masthead-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cover-card-surface .factory-intro {
+  align-self: center;
+  padding-bottom: 0;
+}
+
+.cover-card-surface .factory-status {
+  align-self: center;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.hero-cta--gold {
+  border-color: #c87b0a;
+  background: linear-gradient(135deg, #f6be44 0%, #e49b24 100%);
+  color: #081c31;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(214, 134, 18, 0.35);
+}
+
+.hero-cta--gold:hover {
+  background: linear-gradient(135deg, #ffd066 0%, #eca52d 100%);
+  border-color: #b56c04;
+}
+
+.deck-dot-btn--cover {
+  padding: 0 0.55rem;
+}
+
+.deck-nav-btn--next {
+  background: #081c31;
+  border-color: #081c31;
+  color: var(--amber);
+}
+
+.deck-nav-btn--next:hover {
+  background: #12365a;
+  color: #fff;
+}
+
+.deck-card.is-hidden-for-intro {
+  visibility: hidden;
+  animation: none !important;
+}
+
+/* Hide static pseudo stack shadows while 3D assembly is actively folding */
+.deck-stack.is-assembling::before,
+.deck-stack.is-assembling::after {
   opacity: 0;
-  transform: translateY(-20px);
 }
 
-.factory-masthead.is-revealed {
-  opacity: 1;
-  transform: translateY(0);
+/* In-Place 3D Architectural Assembly Stage (exact 1:1 overlap with .deck-card--cover) */
+.deck-intro-inplace {
+  position: absolute;
+  inset: 0 0 14px 0;
+  z-index: 20;
+  perspective: 1350px;
+  pointer-events: auto;
 }
 
-.intro-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 45%, rgba(16, 44, 74, 0.95) 0%, rgba(7, 20, 36, 0.99) 100%);
-  backdrop-filter: blur(8px);
-}
-
-.intro-stage {
-  display: grid;
-  justify-items: center;
-  width: min(1240px, 94vw);
-  perspective: 1200px;
-}
-
-.intro-deck {
+.deck-intro-3d {
   position: relative;
-  width: min(680px, 72vw);
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: 100%;
   transform-style: preserve-3d;
 }
 
-.intro-card {
+.deck-intro-beam {
   position: absolute;
-  inset: 0;
+  top: -8%;
+  bottom: -8%;
+  left: 50%;
+  width: 3px;
+  background: linear-gradient(180deg, transparent 0%, #ffd463 25%, #f5a618 75%, transparent 100%);
+  box-shadow:
+    0 0 18px rgba(255, 198, 58, 0.95),
+    0 0 38px rgba(226, 134, 12, 0.75);
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+.deck-intro-plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 100%;
+  margin: auto;
   opacity: 1;
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  outline: 1px solid rgba(228, 168, 60, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  outline: 1.5px solid rgba(214, 142, 22, 0.72);
   background: #e8e8df;
   overflow: hidden;
   backface-visibility: hidden;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 22px 44px rgba(8, 28, 49, 0.36);
   will-change: transform, filter;
 }
 
-.intro-card img {
+.deck-intro-plate img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.intro-card span {
+.deck-intro-plate span {
   position: absolute;
-  left: 0.9rem;
-  bottom: 0.9rem;
-  padding: 0.3rem 0.65rem;
-  background: rgba(8, 28, 49, 0.94);
+  left: 1rem;
+  bottom: 1rem;
+  padding: 0.28rem 0.62rem;
+  background: rgba(8, 28, 49, 0.92);
   border-left: 3px solid var(--amber);
   color: #edf0e5;
   font-family: Consolas, monospace;
@@ -1904,24 +2012,384 @@
   letter-spacing: 0.08em;
 }
 
-.intro-skip-btn {
-  position: fixed;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  z-index: 61;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid rgba(237, 240, 229, 0.35);
-  background: rgba(8, 28, 49, 0.82);
-  color: rgba(237, 240, 229, 0.85);
-  font-family: Consolas, monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+.deck-intro-cover {
+  position: absolute;
+  inset: 0;
+  background: #f5f5ef;
+  border: 1px solid rgba(18, 54, 90, 0.42);
+  box-shadow: 0 24px 52px rgba(8, 28, 49, 0.34);
+  overflow: hidden;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
 }
 
-.intro-skip-btn:hover {
+.deck-intro-flash {
+  position: absolute;
+  inset: 0;
+  border: 3px solid #ffca47;
+  box-shadow: inset 0 0 28px rgba(255, 202, 71, 0.65);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.deck-intro-skip {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 30;
+  padding: 0.4rem 0.82rem;
+  border: 1px solid rgba(18, 54, 90, 0.35);
+  background: rgba(8, 28, 49, 0.88);
+  color: #edf0e5;
+  font-family: Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.deck-intro-skip:hover {
   border-color: var(--amber);
   color: var(--amber);
-  background: rgba(8, 28, 49, 0.96);
+}
+
+@media (max-width: 980px) {
+  .cover-card-surface {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+}
+
+/* ===== Slim Collapsible Top Profile Bar + Unified Card Header Controls + Mobile Landscape UX ===== */
+
+.docked-slim-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.2rem;
+  padding: 0.55rem clamp(1rem, 2.6vw, 2rem);
+  background: var(--blueprint-paper);
+  border: 1px solid rgba(18, 54, 90, 0.24);
+  border-bottom: 0;
+  color: var(--blueprint-ink);
+}
+
+.docked-slim-bar__id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.85rem;
+}
+
+.docked-slim-bar__id strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0b2747;
+}
+
+.docked-slim-bar__id span {
+  font-family: Consolas, monospace;
+  font-size: 0.68rem;
+  color: rgba(18, 54, 90, 0.78);
+}
+
+.docked-slim-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.docked-expand-btn,
+.docked-mini-link {
+  padding: 0.34rem 0.68rem;
+  border: 1px solid rgba(18, 54, 90, 0.32);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--blueprint-ink);
+  font-family: Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.docked-expand-btn:hover,
+.docked-mini-link:hover {
+  background: #081c31;
+  border-color: #081c31;
+  color: #edf0e5;
+}
+
+.docked-mini-link--gold {
+  background: #081c31;
+  border-color: #081c31;
+  color: var(--amber);
+}
+
+.docked-expanded-body {
+  animation: masthead-dock-in 260ms ease-out both;
+}
+
+.factory-mode-bar {
+  padding: 0.55rem clamp(1rem, 2.6vw, 2rem);
+}
+
+.deck-layout--wide {
+  padding: clamp(0.75rem, 1.5vw, 1.15rem) clamp(1rem, 2vw, 1.5rem);
+}
+
+/* Integrated Controls Right Inside Card Dark Header Bar */
+.deck-card__head--unified {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 1rem;
+  padding: 0.58rem 0.95rem;
+}
+
+.deck-head-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.deck-head-drawer-btn {
+  padding: 0.34rem 0.62rem;
+  border: 1px solid rgba(120, 198, 192, 0.38);
+  background: rgba(255, 255, 255, 0.06);
+  color: #edf0e5;
+  font-family: Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.deck-head-drawer-btn:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: rgba(228, 168, 60, 0.12);
+}
+
+.deck-head-titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+
+.deck-head-sub {
+  font-size: 0.72rem;
+  color: rgba(237, 240, 229, 0.68);
+}
+
+.deck-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-left: auto;
+}
+
+.deck-head-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.deck-head-dot {
+  min-width: 1.72rem;
+  height: 1.62rem;
+  padding: 0 0.28rem;
+  border: 1px solid rgba(120, 198, 192, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(237, 240, 229, 0.78);
+  font-family: Consolas, monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.deck-head-dot:hover {
+  border-color: var(--amber);
+  color: #fff;
+}
+
+.deck-head-dot.is-active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #081c31;
+}
+
+.deck-head-arrows {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.deck-head-nav {
+  padding: 0.36rem 0.72rem;
+  border: 1px solid rgba(237, 240, 229, 0.36);
+  background: rgba(255, 255, 255, 0.07);
+  color: #edf0e5;
+  font-family: Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.deck-head-nav:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.deck-head-nav--gold {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #081c31;
+  font-weight: 700;
+}
+
+.deck-head-nav--gold:hover {
+  background: #ffd166;
+  border-color: #ffd166;
+  color: #081c31;
+}
+
+/* Keep entire 16:9 scene + header + steps comfortably inside desktop viewport */
+.deck-layout--wide .deck-card__scene {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  max-height: min(530px, calc(100vh - 245px));
+}
+
+/* Gentle dismissible mobile portrait -> landscape recommendation banner */
+.mobile-landscape-banner {
+  display: none;
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .mobile-landscape-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.48rem 0.9rem;
+    background: rgba(228, 168, 60, 0.18);
+    border-left: 3px solid var(--amber);
+    border-bottom: 1px solid rgba(18, 54, 90, 0.2);
+    color: #081c31;
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .mobile-landscape-banner button {
+    border: 0;
+    background: transparent;
+    color: #081c31;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0.15rem 0.35rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .deck-head-dots {
+    display: none;
+  }
+
+  .deck-layout--wide .deck-card__scene {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+  }
+
+  .ai-v2-label {
+    font-size: 0.46rem;
+    padding: 0.14rem 0.32rem;
+  }
+}
+
+/* Touch vs Desktop Hints & Cover Swipe Prompt */
+.factory-mode-hint--touch {
+  display: none;
+}
+
+.cover-swipe-bar {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 900px) {
+  .factory-mode-hint--desktop {
+    display: none;
+  }
+
+  .factory-mode-hint--touch {
+    display: block;
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  .cover-swipe-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1rem;
+    background: #081c31;
+    border-top: 1px solid rgba(228, 168, 60, 0.45);
+    color: var(--amber);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* Mobile Landscape Best-View Optimization (e.g. rotated phone 844x390) */
+@media (max-height: 540px) and (orientation: landscape) {
+  .site-header {
+    height: 48px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .docked-slim-bar {
+    padding: 0.35rem 1rem;
+  }
+
+  .factory-mode-bar {
+    padding: 0.38rem 1rem;
+  }
+
+  .deck-layout--wide {
+    padding: 0.45rem 0.75rem;
+  }
+
+  .deck-layout--wide .deck-card__scene {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    max-height: calc(100vh - 96px);
+    width: auto;
+    margin: 0 auto;
+  }
+
+  .cover-card-surface {
+    grid-template-columns: 0.9fr 1.15fr 0.6fr;
+    gap: 0.9rem;
+    min-height: auto;
+    padding: 1rem 1.25rem;
+  }
+
+  .cover-card-surface .factory-identity h1 {
+    font-size: clamp(2.1rem, 4.5vw, 3rem);
+  }
 }
